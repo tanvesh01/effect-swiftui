@@ -4,10 +4,15 @@ import SwiftUI
 
 /// Each declaration mounts once per window. Only the first claim captures the host setting.
 @MainActor final class WindowTitleVisibility {
-    enum Claim { case bar, subtitle }
+    enum Claim { case bar, subtitle, explicitShow, explicitHide }
     private static let windows = NSMapTable<NSWindow, WindowTitleVisibility>.weakToStrongObjects()
     private let original: NSWindow.TitleVisibility
     private var claims: Set<Claim> = []
+
+    private var visibility: NSWindow.TitleVisibility {
+        if claims.contains(.explicitShow) { return .visible }
+        return claims.contains(.explicitHide) || claims.contains(.bar) ? .hidden : .visible
+    }
 
     private init(_ window: NSWindow) { original = window.titleVisibility }
 
@@ -15,7 +20,7 @@ import SwiftUI
         let state = windows.object(forKey: window) ?? WindowTitleVisibility(window)
         windows.setObject(state, forKey: window)
         state.claims.insert(claim)
-        window.titleVisibility = state.claims.contains(.bar) ? .hidden : .visible
+        window.titleVisibility = state.visibility
     }
 
     static func detach(_ claim: Claim, from window: NSWindow) {
@@ -24,13 +29,23 @@ import SwiftUI
         if state.claims.isEmpty {
             windows.removeObject(forKey: window)
             window.titleVisibility = state.original
-        } else { window.titleVisibility = state.claims.contains(.bar) ? .hidden : .visible }
+        } else { window.titleVisibility = state.visibility }
     }
 }
 
 /// This zero-sized anchor installs the children into the owning window, not the page layout.
 struct WindowTitleBar: NSViewRepresentable {
-    enum Style: String, Decodable { case unified, unifiedCompact }
+    enum Style: String, Decodable {
+        case automatic, expanded, unified, unifiedCompact
+        var native: NSWindow.ToolbarStyle {
+            switch self {
+            case .automatic: .automatic
+            case .expanded: .expanded
+            case .unified: .unified
+            case .unifiedCompact: .unifiedCompact
+            }
+        }
+    }
     let style: Style?
     let content: AnyView
 
@@ -52,7 +67,7 @@ struct WindowTitleBar: NSViewRepresentable {
         private func applyStyle() {
             guard let window = owner else { return }
             if let style {
-                window.toolbarStyle = style == .unified ? .unified : .unifiedCompact
+                window.toolbarStyle = style.native
                 if window.toolbar == nil {
                     let toolbar = NSToolbar(identifier: "EffectSwiftUI.WindowTitleBar")
                     toolbar.displayMode = .iconOnly

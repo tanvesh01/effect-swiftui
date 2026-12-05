@@ -68,6 +68,15 @@ import SwiftUI
     #if os(macOS)
     private struct Empty: Decodable {}
     private static let windowRegistrations = [
+        NativeViewRegistration(name: "EffectSwiftUI.WindowToolbar", container: { (props: WindowToolbarProps, _: @escaping @MainActor (Never) -> Void, children) in
+            content(Array(children.dropFirst(props.items.count))).toolbar(id: props.id) {
+                WindowToolbarItems(items: props.items[...], children: children)
+            }
+        }),
+        NativeViewRegistration(name: "EffectSwiftUI.WindowChrome", container: { (props: WindowChromeProps, _: @escaping @MainActor (Never) -> Void, children) in
+            content(children).background { WindowChromeAnchor(props: props).frame(width: 0, height: 0) }
+                .toolbarBackgroundVisibility(props.backgroundVisibility?.native ?? .automatic, for: .windowToolbar)
+        }),
         NativeViewRegistration(name: "EffectSwiftUI.HSplitView", container: { (_: Empty, _: @escaping @MainActor (Never) -> Void, children) in
             HSplitView { ForEach(children.indices, id: \.self) { children[$0] } }
         }),
