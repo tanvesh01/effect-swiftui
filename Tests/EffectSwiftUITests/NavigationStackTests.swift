@@ -15,6 +15,7 @@ private struct PageProbe: NSViewRepresentable {
 
     func makeNSView(context: Context) -> Label { Label(labelWithString: name) }
     func updateNSView(_ label: Label, context: Context) {
+        label.stringValue = name
         label.identity = identity
         label.dismiss = dismiss
     }
@@ -32,13 +33,14 @@ final class NavigationStackTests: XCTestCase {
             function page(name) {
                 const p = __suCreate('custom:PageProbe', ''); __suSet(p, 'props', JSON.stringify(name)); __suInsert(stack, p, null); return p;
             }
-            page('Root'); let detail, calls = 0;
+            page('Root'); let detail, calls = 0, dirty = true;
             function push() { detail = page('Detail'); __suSet(stack, 'path', '["detail"]'); }
             function pop() { __suSet(stack, 'path', '[]'); __suRemove(detail); }
-            const steps = [push, pop, push]; __suListen(step, () => steps.shift()());
+            const steps = [push, pop, push, () => { dirty = false; }]; __suListen(step, () => steps.shift()());
             __suListen(stack, rest => {
                 if (!Array.isArray(rest) || rest.length !== 0) throw new Error('Unexpected Back path');
-                __suSet(count, 'value', String(++calls)); pop();
+                __suSet(count, 'value', String(++calls));
+                if (dirty) __suSet(detail, 'props', JSON.stringify('Unsaved changes')); else pop();
             });
             """, registrations: [probe])
         defer { runtime.close() }
@@ -77,8 +79,16 @@ final class NavigationStackTests: XCTestCase {
         XCTAssertEqual(count.text, "0")
         step.press(); let detail = try await settle("Detail")
         let detailDismiss = try XCTUnwrap(detail.dismiss)
-        detailDismiss(); let dismissed = try await settle("Root")
+        let detailIdentity = try XCTUnwrap(detail.identity)
+        detailDismiss()
+        let retained = try await settle("Unsaved changes")
         XCTAssertEqual(count.text, "1")
+        XCTAssertEqual(stack.navigationPath, ["detail"])
+        XCTAssertEqual(retained.identity, detailIdentity)
+        step.press() // Discard the edits. The next native Back proposal can be accepted.
+        try XCTUnwrap(retained.dismiss)()
+        let dismissed = try await settle("Root")
+        XCTAssertEqual(count.text, "2")
         XCTAssertEqual(stack.navigationPath, [])
         XCTAssertEqual(dismissed.identity, rootIdentity)
     }
