@@ -5,6 +5,50 @@ import XCTest
 
 @MainActor
 final class WindowLayoutTests: XCTestCase {
+    func testToolbarItemsUpdateTheModelAndRestoreWindowChrome() async throws {
+        _ = NSApplication.shared
+        let root = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
+        let runtime = try EffectSwiftUIRuntime(script: String(contentsOf: root.appendingPathComponent("dist/window-toolbar.js"), encoding: .utf8))
+        defer { runtime.close() }
+        let window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 620, height: 240), styleMask: [.titled, .closable, .resizable], backing: .buffered, defer: false)
+        window.isReleasedWhenClosed = false
+        window.title = "Host title"
+        window.toolbarStyle = .unified
+        window.contentViewController = NSHostingController(rootView: NodeView(node: runtime.root).frame(minWidth: 620, minHeight: 240).environment(\.accessibilityEnabled, true))
+        window.makeKeyAndOrderFront(nil)
+        defer { window.close() }
+
+        func wait(_ condition: () -> Bool, line: UInt = #line) async throws {
+            let deadline = ContinuousClock.now + .seconds(5)
+            while !condition(), ContinuousClock.now < deadline { try await Task.sleep(for: .milliseconds(20)) }
+            XCTAssertTrue(condition(), "title=\(window.title), toolbar=\(String(describing: window.toolbar)), texts=\(window.axTexts)", line: line)
+        }
+        func press(_ name: String) throws {
+            let button = try XCTUnwrap(window.axElements.first { $0.accessibilityRole?() == .button && $0.accessibilityLabel?() == name })
+            _ = button.accessibilityPerformPress?()
+        }
+        try await wait { window.title == "Library" && window.axTexts.contains("Night Train") }
+        let toolbar = try XCTUnwrap(window.toolbar)
+        XCTAssertEqual(window.toolbarStyle, .expanded)
+        XCTAssertTrue(toolbar.allowsUserCustomization)
+        XCTAssertTrue(toolbar.autosavesConfiguration)
+        XCTAssertFalse(window.axTexts.contains("Stereo"))
+        toolbar.insertItem(withItemIdentifier: .init("format"), at: toolbar.items.count)
+        try await wait { window.axTexts.contains("Stereo") }
+        let index = try XCTUnwrap(toolbar.items.firstIndex { $0.itemIdentifier.rawValue == "format" })
+        toolbar.removeItem(at: index)
+        try press("Play")
+        try await wait { window.title == "Now playing" && window.axTexts.contains("Playing Night Train") }
+        XCTAssertEqual(window.toolbarStyle, .unifiedCompact)
+        try await wait { window.titleVisibility == .hidden }
+        try press("Hide toolbar")
+        try await wait { !toolbar.isVisible && window.titleVisibility == .hidden }
+        try press("Show toolbar")
+        try await wait { toolbar.isVisible && window.titleVisibility == .hidden }
+        window.contentViewController = nil
+        try await wait { window.title == "Host title" && window.toolbarStyle == .unified }
+    }
+
     func testCustomBarWinsUntilRemovedAndLastDeclarationRestoresHostTitle() async throws {
         _ = NSApplication.shared
         let dist = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent().appendingPathComponent("dist")

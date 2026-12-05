@@ -73,3 +73,25 @@ WindowTitleBar<typeof Message.Type>({ toolbarStyle: "unified" }).children(
 Use the same messages and model as the rest of the window. The slot hides the standard title while mounted and restores its prior visibility on removal. Use this slot instead of a toolbar in the same strip. The window controls and title-bar height stay native; design your row to fit the narrowest supported window. The slot does not add an overflow menu. Only mount it on macOS; iOS does not register this container.
 
 Omit `toolbarStyle` to keep the host window’s existing chrome. Choose `"unified"` for a taller native bar or `"unifiedCompact"` for smaller native margins. AppKit positions the traffic lights; the row’s `padding` only insets your content within the slot. Neither style specifies a fixed height in points.
+
+## Give each control a native toolbar item
+
+Use `WindowToolbar` instead of `WindowTitleBar` when macOS should place each control and let users customize the toolbar. Give the toolbar and each item a stable ID. macOS uses these IDs to save the user's layout. An item's `content` is one Effect view. Put several controls inside a row if they should move as one item. Append the **page** with `.children()`.
+
+```ts
+import { WindowChrome, WindowToolbar } from "effect-swiftui/window"
+
+WindowChrome<Msg>({
+  title: model.workspaceName, showsTitle: true, toolbarStyle: "expanded",
+  visibility: model.focusMode ? "hidden" : "visible", backgroundVisibility: "automatic",
+}).children(WindowToolbar<Msg>("workspace", [
+  { id: "back", placement: "navigation", content: backButton },
+  { id: "project", placement: "principal", content: projectPicker },
+  { id: "save", placement: "primaryAction", content: saveButton },
+  { id: "sync", showsByDefault: false, content: syncButton },
+]).children(page))
+```
+
+The available placements are `automatic` (default), `navigation`, `principal`, `primaryAction`, `secondaryAction`, and `status`. SwiftUI decides where each item fits. Use automatic placement and `showsByDefault: false` for optional items in **Customize Toolbar…**. System placements such as `status` can remain visible by default.
+
+Use one `WindowChrome` per window. `title` updates the native window name; `showsTitle` controls whether it appears in the bar. An explicit `showsTitle` takes precedence over `WindowTitleBar` and `WindowSubtitle`. Choose `expanded` for a separate title row, `unified` or `unifiedCompact` for one row, or `automatic` for the system style. Set the style in one place only. `visibility` controls the toolbar; `backgroundVisibility` controls only its background. Both take `automatic`, `visible`, or `hidden`. Remove a title or style override to return control to the host. These builders are macOS-only; the existing `Toolbar` action list still works on iOS and macOS.
