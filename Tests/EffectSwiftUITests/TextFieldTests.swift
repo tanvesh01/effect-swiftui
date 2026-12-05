@@ -7,6 +7,39 @@ import XCTest
 
 @MainActor
 final class TextFieldTests: XCTestCase {
+    func testRapidEditsKeepBothCharactersAndCaretBeforeModelWriteBack() async throws {
+        let runtime = try EffectSwiftUIRuntime(script: """
+            const field = __suCreate('textField', ''), commit = __suCreate('button', ''), report = __suCreate('label', 'effect');
+            for (const n of [field, commit, report]) __suInsert(__suRoot, n, null);
+            __suSet(field, 'value', 'effect'); __suSet(field, 'focused', 'true');
+            const edits = [];
+            __suListen(field, value => edits.push(value));
+            __suListen(commit, () => { __suSet(field, 'value', edits.at(-1)); __suSet(report, 'value', edits.join('|')); });
+            """)
+        defer { runtime.close() }
+        _ = NSApplication.shared
+        let field = runtime.root.children[0]
+        let window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 240, height: 40), styleMask: [.titled], backing: .buffered, defer: false)
+        window.isReleasedWhenClosed = false
+        window.contentView = NSHostingView(rootView: NodeView(node: field))
+        window.makeKeyAndOrderFront(nil)
+        defer { window.close() }
+        let end = ContinuousClock.now + .seconds(2)
+        while !(window.firstResponder is NSTextView), ContinuousClock.now < end { try await Task.sleep(for: .milliseconds(5)) }
+        let editor = try XCTUnwrap(window.firstResponder as? NSTextView)
+        editor.setSelectedRange(NSRange(location: 1, length: 0))
+        for key in ["X", "Y"] { editor.insertText(key, replacementRange: editor.selectedRange()) }
+        XCTAssertEqual(runtime.root.children[2].text, "effect", "Both native edits precede model write-back")
+        runtime.root.children[1].press()
+        XCTAssertEqual(runtime.root.children[2].text, "eXffect|eXYffect")
+        // Run the pending SwiftUI update before checking the field editor, not just the JS receipt.
+        window.contentView?.layoutSubtreeIfNeeded()
+        await Task.yield()
+        XCTAssertEqual(field.text, "eXYffect")
+        XCTAssertEqual(editor.string, "eXYffect")
+        XCTAssertEqual(editor.selectedRange(), NSRange(location: 3, length: 0))
+    }
+
     func testFocusRequestsMoveAndReleaseTheNativeFieldEditor() async throws {
         let runtime = try EffectSwiftUIRuntime(script: """
             const plain = __suCreate('textField', ''), secure = __suCreate('secureField', ''), step = __suCreate('button', 'Next');
