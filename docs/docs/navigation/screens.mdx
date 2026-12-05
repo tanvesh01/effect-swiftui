@@ -15,6 +15,6 @@ h.navigationStack
   );
 ```
 
-Push a screen by extending the path. On native Back, store the proposed path rather than popping it again. Keep keys stable so the remaining screens keep their models.
+Push a screen by extending the path. To accept native Back, store the proposed path rather than popping it again. To keep a screen with unsaved edits open, leave `model.path` unchanged. Keep keys stable so the remaining screens keep their models.
 
 Use `h.tabView` for peer screens. Supply one page per tab in tab order, even when hidden. Handle `select` by updating `selection` to the proposed ID. See the [tab example](../guides/swiftui-controls.mdx#select-a-native-tab-from-the-model).

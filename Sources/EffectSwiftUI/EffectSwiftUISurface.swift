@@ -669,12 +669,21 @@ private struct NodeTabView: View {
 
 private struct NodeNavigationStack: View {
     let node: NativeNode
+    @State private var backRevision = 0
 
     var body: some View {
         let path = node.navigationPath
         let pages = node.children
         if let root = pages.first, pages.count == path.count + 1 {
-            NavigationStack(path: Binding(get: { node.navigationPath }, set: { node.requestBack(from: path, to: $0) })) {
+            NavigationStack(path: Binding(get: {
+                // A rejected Back leaves the path unchanged. Invalidate the binding so SwiftUI reads it again.
+                _ = backRevision
+                return node.navigationPath
+            }, set: { proposed in
+                guard proposed != node.navigationPath else { return }
+                backRevision &+= 1
+                node.requestBack(from: path, to: proposed)
+            })) {
                 NodeView(node: root).id(ObjectIdentifier(root))
                     .navigationDestination(for: String.self) { route in
                         if let index = path.firstIndex(of: route) {
