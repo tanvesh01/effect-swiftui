@@ -29,7 +29,7 @@ const rules = [
   { name: "effect version", re: /(?<![\w/-])effect@(\d[\w.-]*)/g, want: effect },
   { name: "Bun version", re: /\bBun (\d+\.\d+\.\d+)/g, want: bun },
   { name: "Effect SwiftUI version", re: /Effect SwiftUI (\d+\.\d+\.\d+)/g, want: version },
-  { name: "@effect/ui upstream commit", re: /upstream commit `(\w+)`/g, want: pkg.dependencies["@effect/ui"].split("@").pop() },
+  { name: "Effect UI commit", re: /Effect UI commit `(\w+)`/g, want: pkg.dependencies["@effect/ui"].split("@").pop() },
   { name: "Swift tools version", re: /Swift tools (\d+\.\d+)/g, want: swiftTools },
   ...Object.entries(previews).map(([name, spec]) => ({
     name: `${name} preview`,

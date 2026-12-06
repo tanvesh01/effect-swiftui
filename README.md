@@ -21,8 +21,6 @@ The command creates `MyApp`, installs matching dependencies, and opens it in Xco
 
 ![Travel Notebook on macOS and in the iPhone simulator, with the Next Stop widget above the Mac app](docs/public/images/notebook-overview.webp)
 
-**Migrating from Effect AppKit?** The `effect-appkit` npm package and `EffectAppKit` Swift product are deprecated. Existing apps can use the [archived 0.2.x guides](https://tanvesh01.github.io/effect-swiftui/archive/appkit-0.2.x/) and [AppKit 0.2.1 release](https://github.com/tanvesh01/effect-swiftui/releases/tag/0.2.1). SwiftUI is a different renderer: its controls, native registration API and development tools are not drop-in replacements.
-
 ## Run the examples from a source checkout
 
 On macOS 15+ with Xcode and Bun:
