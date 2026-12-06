@@ -34,7 +34,19 @@ In the directory containing your app’s `package.json`, install the matching Ty
 bun add --exact effect-swiftui@0.7.2 effect@4.2.0 'https://pkg.pr.new/Effect-TS/ui/@effect/ui@82a1750'
 ```
 
-`@effect/ui` is a commit-pinned upstream preview; a fresh install needs access to `pkg.pr.new`. Keep the resulting lockfile. Create `src/counter.ts`:
+Keep the resulting lockfile.
+
+### Why `@effect/ui` comes from pkg.pr.new
+
+Effect SwiftUI 0.7.2 is built and tested against Effect UI commit `82a1750`, published as a [pkg.pr.new](https://pkg.pr.new) preview before Effect UI moved into the main `effect` package as `effect/ui`. Until a release of the adapter switches to `effect/ui`, install exactly that preview URL, the same one in the adapter's `package.json`, so your component and the adapter share one copy of `@effect/ui`. The command above already includes it; to add or restore the pin on its own, run:
+
+```sh
+bun add --exact 'https://pkg.pr.new/Effect-TS/ui/@effect/ui@82a1750'
+```
+
+A fresh install needs network access to `pkg.pr.new`; the lockfile records the resolved tarball. When you upgrade `effect-swiftui`, update this URL to the commit in that release's quickstart. `effect-swiftui-init` writes the matching pin for you.
+
+Create `src/counter.ts`:
 
 ```ts
 import "effect-swiftui/runtime"
