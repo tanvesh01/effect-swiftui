@@ -54,6 +54,8 @@ To try the shared checklist, run `bun run trip:server` in a second terminal, the
 
 A custom view’s `emit` delivers to its current Effect UI handler. If no handler is listening, or the surface no longer accepts input, the event is discarded without encoding. To measure native `emit` → Effect `update` on your Mac, run `bash benchmarks/events/run.sh` (see [benchmark instructions](benchmarks/README.md)).
 
+The [Lottie adapter prototype](examples/lottie-adapter/README.md) uses one Effect Schema contract for a native leaf. Generate the TypeScript builder and Swift types, then link the packed adapter into a fresh starter without editing its host. The prototype CLI is available from this checkout, not the published npm release.
+
 For frequent structured events, leaf and container registrations can opt into a reusable [`NativeEventFormat`](docs/docs/guides/swiftui-controls.mdx#send-a-typed-event-without-json). It builds JavaScript values directly; existing registrations keep their JSON encoding.
 
 `start` owns the mounted Effect scope. When the surface disappears or its script changes, input stops and the JavaScript context stays alive until scoped cleanup finishes. A replacement waits for that cleanup. To stop early from JavaScript, call the function returned by `start` and await its promise. With lower-level `mount`, closing either the caller’s scope or the native surface releases the tree; the surface does not close unrelated caller resources.
