@@ -1,5 +1,5 @@
 import { component, start } from "effect-swiftui"
-import * as UiSchema from "@effect/ui/UiSchema"
+import * as UiSchema from "effect/ui/UiSchema"
 import * as Schema from "effect/Schema"
 
 const Message = UiSchema.TaggedEnum({

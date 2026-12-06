@@ -35,7 +35,7 @@ body:
       label: Command or steps
       description: The exact command you ran, or the steps in Xcode.
       render: sh
-      placeholder: bunx --package effect-swiftui@0.7.2 effect-swiftui-init MyApp
+      placeholder: bunx --package effect-swiftui@0.8.0 effect-swiftui-init MyApp
     validations:
       required: true
   - type: textarea

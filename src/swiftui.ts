@@ -1,7 +1,7 @@
 import "./runtime.js"
-import * as Component from "@effect/ui/Component"
-import * as Renderer from "@effect/ui/Renderer"
-import * as View from "@effect/ui/View"
+import * as Component from "effect/ui/Component"
+import * as Renderer from "effect/ui/Renderer"
+import * as View from "effect/ui/View"
 import * as Cause from "effect/Cause"
 import * as Context from "effect/Context"
 import * as Effect from "effect/Effect"
@@ -44,7 +44,7 @@ export interface Bridge extends Partial<DevToolsBridge> {
 
 export class SwiftUI extends Context.Service<SwiftUI, Bridge>()("effect-swiftui/SwiftUI") {}
 
-declare module "@effect/ui/Command" {
+declare module "effect/ui/Command" {
   interface FrameworkServices { readonly SwiftUI: SwiftUI }
 }
 
@@ -345,7 +345,7 @@ export function defineNativeView<Props, Event = never>(name: string) {
   if (!name) throw new Error("SwiftUI: a custom view needs a name")
   const base = new View.ElementBuilder<never, never, { event: Event }, NativeNode>(`custom:${name}`)
   return <Msg = never>(props: Props, onEvent?: (event: Event) => Msg | undefined): Control<Msg, { props: Props }, { event: Event }> =>
-    View.withFields(base, { props: { props }, handlers: onEvent === undefined ? base.handlers : { event: onEvent } })
+    View.withFields(base, { elementProps: { props }, handlers: onEvent === undefined ? base.handlers : { event: onEvent } })
 }
 
 /** A native layout whose child views and their lifetimes belong to the Effect renderer. */
@@ -353,7 +353,7 @@ export function defineNativeContainer<Props, Event = never>(name: string) {
   if (!name) throw new Error("SwiftUI: a custom container needs a name")
   const base = new View.ContainerBuilder<never, never, { event: Event }, NativeNode>(`custom:${name}`)
   return <Msg = never>(props: Props, onEvent?: (event: Event) => Msg | undefined): View.ContainerBuilder<Msg, never, { event: Event }, NativeNode> =>
-    View.withFields(base, { props: { props }, handlers: onEvent === undefined ? base.handlers : { event: onEvent } })
+    View.withFields(base, { elementProps: { props }, handlers: onEvent === undefined ? base.handlers : { event: onEvent } })
 }
 
 // One props write carries the selection and all options. Swift never observes a partial update.
@@ -932,7 +932,7 @@ export function makeHost(bridge: Bridge): Renderer.Host<NativeNode> {
 function renderRoot<Name extends string, Props, Model, Msg, Events, R>(
   bridge: Bridge,
   root: Component.Members<Name, Props, Model, Msg, Events, R, Elements, any>,
-  props: NoInfer<Props>
+  props: Component.PropsInput<NoInfer<Props>>
 ) {
   const hot = (bridge as Bridge & { __suHot?: true }).__suHot === true
   const run = (commit?: () => void) => {
@@ -952,7 +952,7 @@ function renderRoot<Name extends string, Props, Model, Msg, Events, R>(
 export function mount<Name extends string, Props, Model, Msg, Events, R>(
   bridge: Bridge,
   root: Component.Members<Name, Props, Model, Msg, Events, R, Elements, any>,
-  props: NoInfer<Props>
+  props: Component.PropsInput<NoInfer<Props>>
 ) {
   const tree = renderRoot(bridge, root, props)
   const onClose = bridge.__suOnClose
@@ -980,7 +980,7 @@ export function mount<Name extends string, Props, Model, Msg, Events, R>(
  */
 export function start<Name extends string, Props, Model, Msg, Events>(
   root: Component.Members<Name, Props, Model, Msg, Events, SwiftUI | Renderer.Renderer | Scope.Scope, Elements, any>,
-  props: NoInfer<Props>
+  props: Component.PropsInput<NoInfer<Props>>
 ): () => Promise<void> {
   const bridge = globalThis as typeof globalThis & Bridge & { __suUnmount?: () => Promise<void> | void }
   if (!bridge.__suRoot) throw new Error("effect-swiftui: start() requires an EffectSwiftUISurface")

@@ -1,4 +1,4 @@
-import * as UiSchema from "@effect/ui/UiSchema"
+import * as UiSchema from "effect/ui/UiSchema"
 import { component } from "effect-swiftui"
 import { identity } from "effect/Function"
 import * as Schema from "effect/Schema"

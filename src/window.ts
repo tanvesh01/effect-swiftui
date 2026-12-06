@@ -1,4 +1,4 @@
-import type * as View from "@effect/ui/View"
+import type * as View from "effect/ui/View"
 import { defineNativeContainer } from "./swiftui.js"
 
 type ToolbarStyle = "automatic" | "expanded" | "unified" | "unifiedCompact"

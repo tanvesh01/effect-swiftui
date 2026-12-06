@@ -27,7 +27,7 @@ writeFileSync(`${project}/project.pbxproj`, readFileSync(join(template, "project
   .replaceAll("STARTER_NAME", name).replaceAll("STARTER_VERSION", pkg.version))
 writeFileSync("package.json", JSON.stringify({
   name: name.toLowerCase(), private: true, type: "module",
-  dependencies: { [pkg.name]: pkg.version, effect: pkg.devDependencies.effect, "@effect/ui": pkg.dependencies["@effect/ui"] }
+  dependencies: { [pkg.name]: pkg.version, effect: pkg.devDependencies.effect }
 }, null, 2) + "\n")
 writeFileSync(".gitignore", "node_modules/\n.bun-path\nxcuserdata/\nDerivedData/\n")
 writeFileSync(".bun-path", process.execPath + "\n")

@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test"
-import * as View from "@effect/ui/View"
+import * as View from "effect/ui/View"
 import { vocabulary, type Elements } from "effect-swiftui"
 import { VectorDrawing, type DrawingProps } from "effect-swiftui/drawing"
 import { notebookTaskRow, notebookTitle } from "../../examples/pocket/marks"

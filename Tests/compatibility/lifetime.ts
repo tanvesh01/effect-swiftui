@@ -1,5 +1,5 @@
 import "effect-swiftui/runtime"
-import * as Command from "@effect/ui/Command"
+import * as Command from "effect/ui/Command"
 import { type Bridge, component, mount, start } from "effect-swiftui"
 import * as Effect from "effect/Effect"
 import * as Schema from "effect/Schema"

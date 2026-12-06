@@ -1,4 +1,4 @@
-import * as Subscription from "@effect/ui/Subscription"
+import * as Subscription from "effect/ui/Subscription"
 import { Effect, Queue, Schema, Semaphore, Stream } from "effect"
 import { surfaceHTTP } from "effect-swiftui/http"
 import { TripSnapshot } from "./snapshot"

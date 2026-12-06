@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test"
-import * as MessageLog from "@effect/ui/MessageLog"
+import * as MessageLog from "effect/ui/MessageLog"
 import { type Bridge, type ButtonRole, component, type Elements, makeHost, mount, type NativeNode } from "effect-swiftui"
 import { type InspectionBridge, liveRoot, visualHistory } from "../../src/native-inspection.js"
 import * as Effect from "effect/Effect"
@@ -32,7 +32,7 @@ test("button role forwards cancel and destructive, clears to the no-role sentine
     __suRoot: handle(), __suCreate: handle, __suSet: (_, key, value) => { writes.push([key, value]) },
     __suInsert() {}, __suRemove() {}, __suListen() {}
   })
-  const button = host.createElement("button")
+  const button = host.createElement("button", {})
   for (const value of ["destructive", "cancel", "confirm", "close", undefined]) host.setProp(button, "role", value)
   expect(writes.splice(0)).toEqual([["role", "destructive"], ["role", "cancel"], ["role", "confirm"], ["role", "close"], ["role", ""]])
   for (const invalid of ["Cancel", "", null, 1, {}]) {
@@ -40,7 +40,7 @@ test("button role forwards cancel and destructive, clears to the no-role sentine
       new TypeError("SwiftUI: button 'role' must be undefined, \"cancel\", \"close\", \"confirm\" or \"destructive\""))
   }
   for (const kind of ["checkbox", "slider", "label", "symbolLabel", "list"]) {
-    expect(() => host.setProp(host.createElement(kind), "role", "cancel")).toThrow("unsupported property")
+    expect(() => host.setProp(host.createElement(kind, {}), "role", "cancel")).toThrow("unsupported property")
   }
   expect(writes).toEqual([])
 })

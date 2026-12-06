@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test"
-import * as MessageLog from "@effect/ui/MessageLog"
+import * as MessageLog from "effect/ui/MessageLog"
 import { type Bridge, component, type Elements, type ImageResizable, type SymbolForegroundStyles, type SymbolRenderingMode, makeHost, mount, type NativeNode } from "effect-swiftui"
 import { findNative, type InspectionBridge, liveRoot, visualHistory } from "../../src/native-inspection.js"
 import * as Effect from "effect/Effect"
@@ -74,7 +74,7 @@ function fixture() {
 
 test("symbol image forwards names, accessibility and text styles verbatim and clears with the string sentinel", () => {
   const { host, writes } = fixture()
-  const node = host.createElement("symbolImage")
+  const node = host.createElement("symbolImage", {})
   const style = { textStyle: "caption", foreground: { light: "#112233", dark: "#DDEEFF" } } as const
   for (const [key, value] of [["systemName", "star.fill"], ["accessibilityLabel", "お気に入り"], ["accessibilityHint", "Marked"],
     ["style", style], ["systemName", undefined], ["accessibilityLabel", undefined], ["accessibilityHint", undefined]] as const) {
@@ -93,7 +93,7 @@ test("symbol image forwards names, accessibility and text styles verbatim and cl
 
 test("variableValue selects the overload in [0, 1] and clears back to Image(systemName:) with the string sentinel", () => {
   const { host, writes } = fixture()
-  const node = host.createElement("symbolImage")
+  const node = host.createElement("symbolImage", {})
   for (const value of [0.3, 0, 1, -0, 5e-324, undefined, 0.6]) host.setProp(node, "variableValue", value)
   expect(writes.splice(0)).toEqual([["variableValue", "0.3"], ["variableValue", "0"], ["variableValue", "1"],
     ["variableValue", "0"], ["variableValue", "5e-324"], ["variableValue", ""], ["variableValue", "0.6"]])
@@ -102,13 +102,13 @@ test("variableValue selects the overload in [0, 1] and clears back to Image(syst
     expect(() => host.setProp(node, "variableValue", invalid)).toThrow(TypeError)
   }
   // Only the image takes it; the label overload has no variable value.
-  expect(() => host.setProp(host.createElement("symbolLabel"), "variableValue", 0.5)).toThrow("unsupported property")
+  expect(() => host.setProp(host.createElement("symbolLabel", {}), "variableValue", 0.5)).toThrow("unsupported property")
   expect(writes).toEqual([])
 })
 
 test("resizable forwards its arguments verbatim, takes Apple's defaults when omitted, and clears to the unmodified image", () => {
   const { host, writes } = fixture()
-  const node = host.createElement("symbolImage")
+  const node = host.createElement("symbolImage", {})
   const tile = { capInsets: { top: 1.5, leading: 0, bottom: 2, trailing: 3 }, resizingMode: "tile" } as const
   for (const value of [{}, tile, { resizingMode: "stretch" }, { capInsets: {} }, undefined]) host.setProp(node, "resizable", value)
   expect(writes.splice(0)).toEqual([["resizable", "{}"], ["resizable", JSON.stringify(tile)],
@@ -119,13 +119,13 @@ test("resizable forwards its arguments verbatim, takes Apple's defaults when omi
     { capInsets: null }, { capInsets: [1, 2, 3, 4] }, getter, { toJSON: () => ({}) }, new (class Box {})()]) {
     expect(() => host.setProp(node, "resizable", invalid)).toThrow(TypeError)
   }
-  expect(() => host.setProp(host.createElement("symbolLabel"), "resizable", {})).toThrow("unsupported property")
+  expect(() => host.setProp(host.createElement("symbolLabel", {}), "resizable", {})).toThrow("unsupported property")
   expect(writes).toEqual([])
 })
 
 test("symbolRenderingMode forwards Apple's single-style modes and clears to the unmodified image", () => {
   const { host, writes } = fixture()
-  const node = host.createElement("symbolImage")
+  const node = host.createElement("symbolImage", {})
   for (const mode of ["monochrome", "hierarchical", "multicolor", undefined, "hierarchical"]) host.setProp(node, "symbolRenderingMode", mode)
   expect(writes.splice(0)).toEqual([["symbolRenderingMode", "monochrome"], ["symbolRenderingMode", "hierarchical"],
     ["symbolRenderingMode", "multicolor"], ["symbolRenderingMode", ""], ["symbolRenderingMode", "hierarchical"]])
@@ -134,7 +134,7 @@ test("symbolRenderingMode forwards Apple's single-style modes and clears to the 
       "SwiftUI: symbolImage 'symbolRenderingMode' must be undefined, \"monochrome\", \"hierarchical\" or \"multicolor\""))
   }
   for (const kind of ["symbolLabel", "label"]) {
-    expect(() => host.setProp(host.createElement(kind), "symbolRenderingMode", "multicolor")).toThrow("unsupported property")
+    expect(() => host.setProp(host.createElement(kind, {}), "symbolRenderingMode", "multicolor")).toThrow("unsupported property")
   }
   expect(() => host.setProp(node, "interpolation", "none")).toThrow("unsupported property")
   expect(writes).toEqual([])
@@ -142,7 +142,7 @@ test("symbolRenderingMode forwards Apple's single-style modes and clears to the 
 
 test("foregroundStyles forwards 2 or 3 existing style colors and clears to the single foreground style", () => {
   const { host, writes } = fixture()
-  const node = host.createElement("symbolImage")
+  const node = host.createElement("symbolImage", {})
   const pair = { light: "#FFCC00", dark: "#00FFFFFF" }
   for (const value of [["accent", pair], ["primary", "secondary", pair], undefined]) host.setProp(node, "foregroundStyles", value)
   expect(writes.splice(0)).toEqual([["foregroundStyles", JSON.stringify(["accent", pair])],
@@ -158,14 +158,14 @@ test("foregroundStyles forwards 2 or 3 existing style colors and clears to the s
   host.setProp(node, "style", { foreground: "accent" })
   expect(writes.splice(0)).toEqual([["style", JSON.stringify({ foreground: "accent" })]])
   for (const kind of ["symbolLabel", "label"]) {
-    expect(() => host.setProp(host.createElement(kind), "foregroundStyles", ["accent", "primary"])).toThrow("unsupported property")
+    expect(() => host.setProp(host.createElement(kind, {}), "foregroundStyles", ["accent", "primary"])).toThrow("unsupported property")
   }
   expect(writes).toEqual([])
 })
 
 test("image and label share one forward-compatible symbol-name policy without a catalog", () => {
   const { host, writes } = fixture()
-  const image = host.createElement("symbolImage"), label = host.createElement("symbolLabel")
+  const image = host.createElement("symbolImage", {}), label = host.createElement("symbolLabel", {})
   // Names today's catalog lacks, or a later one could add, pass through; the OS decides what draws.
   const names = ["star", "Folder", "folder..fill", "folder-fill", "assets/logo", "ﬁle", "symbol.from.2031", " "]
   for (const name of names) {

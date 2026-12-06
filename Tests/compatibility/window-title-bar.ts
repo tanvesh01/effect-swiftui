@@ -1,5 +1,5 @@
 import "effect-swiftui/runtime"
-import * as UiSchema from "@effect/ui/UiSchema"
+import * as UiSchema from "effect/ui/UiSchema"
 import * as Schema from "effect/Schema"
 import { component, start } from "effect-swiftui"
 import { WindowTitleBar } from "effect-swiftui/window"

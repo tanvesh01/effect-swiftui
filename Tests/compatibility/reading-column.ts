@@ -1,6 +1,6 @@
 import { component, start } from "effect-swiftui"
 import * as Schema from "effect/Schema"
-import * as UiSchema from "@effect/ui/UiSchema"
+import * as UiSchema from "effect/ui/UiSchema"
 
 const Column = component({ name: "ReadingColumn", model: Schema.Struct({}), message: UiSchema.TaggedEnum({}) }).make({
   init: () => ({}), update: {},

@@ -1,4 +1,4 @@
-import type * as View from "@effect/ui/View"
+import type * as View from "effect/ui/View"
 import type { Elements } from "effect-swiftui"
 import {
   ActionLabel, AdaptiveLabelRow, SemanticGroup, StrikeLabel, ToggleLabel, VectorDrawing

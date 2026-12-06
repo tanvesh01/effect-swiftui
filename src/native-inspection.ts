@@ -1,4 +1,4 @@
-import type * as Component from "@effect/ui/Component"
+import type * as Component from "effect/ui/Component"
 import type * as Effect from "effect/Effect"
 import type { Bridge, NativeNode } from "./swiftui.js"
 import { encodeResizable, encodeStyle } from "./style.js"

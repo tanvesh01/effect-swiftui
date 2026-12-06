@@ -7,7 +7,7 @@
 Write native macOS and iOS apps in TypeScript with Effect UI, rendered by SwiftUI.
 
 ```sh
-bunx --package effect-swiftui@0.7.2 effect-swiftui-init MyApp
+bunx --package effect-swiftui@0.8.0 effect-swiftui-init MyApp
 ```
 
 The command creates `MyApp`, installs matching dependencies, and opens it in Xcode. Select **My Mac** or an **iPhone simulator** and press **Run**. The [quickstart](https://tanvesh01.github.io/effect-swiftui/docs/quickstart) explains each step and how to add Effect SwiftUI to an existing app.

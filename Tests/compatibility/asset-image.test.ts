@@ -44,12 +44,12 @@ test("fit, crop, change, clear and restore a main-bundle name on one mounted ima
         : { width: 120, height: 120, aspectRatio: "fill", clipped: {} })
     }
     expect(images).toHaveLength(1)
-    const host = makeHost(bridge), asset = host.createElement("assetImage")
+    const host = makeHost(bridge), asset = host.createElement("assetImage", {})
     expect(() => host.setProp(asset, "name", 4)).toThrow(TypeError)
     for (const key of ["systemName", "symbolRenderingMode", "url", "bundle", "path"]) {
       expect(() => host.setProp(asset, key, "x")).toThrow("unsupported property")
     }
-    expect(() => host.setProp(host.createElement("symbolImage"), "name", "WideMarker")).toThrow("unsupported property")
+    expect(() => host.setProp(host.createElement("symbolImage", {}), "name", "WideMarker")).toThrow("unsupported property")
   } finally {
     await Effect.runPromise(Scope.close(scope, Exit.void))
   }

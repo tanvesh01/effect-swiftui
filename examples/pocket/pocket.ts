@@ -1,6 +1,6 @@
 import "effect-swiftui/runtime"
-import * as Command from "@effect/ui/Command"
-import * as UiSchema from "@effect/ui/UiSchema"
+import * as Command from "effect/ui/Command"
+import * as UiSchema from "effect/ui/UiSchema"
 import { component, start } from "effect-swiftui"
 import { ActionLabel, SemanticGroup } from "effect-swiftui/drawing"
 import { MaterialCapsule, SafeAreaInset } from "effect-swiftui/insets"

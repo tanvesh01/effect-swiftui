@@ -1,5 +1,5 @@
-import * as MessageLog from "@effect/ui/MessageLog"
-import type * as Renderer from "@effect/ui/Renderer"
+import * as MessageLog from "effect/ui/MessageLog"
+import type * as Renderer from "effect/ui/Renderer"
 import type { Bridge } from "./swiftui.js"
 import { type InspectionBridge, type LiveRoot, type Match, type Outcome, liveRoot, findNative, pickNative, visualHistory } from "./native-inspection.js"
 import * as Effect from "effect/Effect"

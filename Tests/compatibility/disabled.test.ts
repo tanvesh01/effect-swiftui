@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test"
-import * as MessageLog from "@effect/ui/MessageLog"
+import * as MessageLog from "effect/ui/MessageLog"
 import { type Bridge, component, type Elements, makeHost, mount, type NativeNode } from "effect-swiftui"
 import * as Effect from "effect/Effect"
 import * as Exit from "effect/Exit"
@@ -41,7 +41,7 @@ function fixture() {
 test("controls and containers send disabled as a boolean, and undefined clears to SwiftUI's false", () => {
   const { host, writes } = fixture()
   for (const kind of ["button", "checkbox", "slider", "stepper", "textEditor", "stack", "row", "scroll", "list"]) {
-    const node = host.createElement(kind)
+    const node = host.createElement(kind, {})
     for (const value of [true, false, true, undefined]) host.setProp(node, "disabled", value)
     for (const invalid of [null, 0, 1, "true", "", {}]) expect(() => host.setProp(node, "disabled", invalid)).toThrow(TypeError)
     expect(writes.splice(0)).toEqual([[node, "disabled", "true"], [node, "disabled", "false"],
@@ -53,7 +53,7 @@ test("views without interaction, sections and custom views reject disabled befor
   const { host, root, writes } = fixture()
   for (const kind of ["label", "spacer", "divider", "progress", "symbolLabel", "symbolImage", "rectangle", "circle",
     "section", "sectionWithFooter", "custom:Card"]) {
-    expect(() => host.setProp(host.createElement(kind), "disabled", true)).toThrow("unsupported property")
+    expect(() => host.setProp(host.createElement(kind, {}), "disabled", true)).toThrow("unsupported property")
   }
   for (const node of [root, host.createText("text")]) {
     expect(() => host.setProp(node, "disabled", true)).toThrow("unsupported property")

@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test"
-import * as MessageLog from "@effect/ui/MessageLog"
+import * as MessageLog from "effect/ui/MessageLog"
 import { type Bridge, component, type Elements, makeHost, mount, type NativeNode } from "effect-swiftui"
 import { findNative, type InspectionBridge, liveRoot, visualHistory } from "../../src/native-inspection.js"
 import * as Effect from "effect/Effect"
@@ -42,7 +42,7 @@ test("gauge forwards title, value and bounds, and rejects non-finite values and 
     __suRoot: handle(), __suCreate: handle, __suSet: (_, key, value) => { writes.push([key, value]) },
     __suInsert() {}, __suRemove() {}, __suListen() {}
   })
-  const node = host.createElement("gauge")
+  const node = host.createElement("gauge", {})
   host.setProp(node, "title", "Battery")
   host.setProp(node, "bounds", { lower: -1, upper: 1.5, extra: true })
   host.setProp(node, "value", 0.25)
@@ -79,11 +79,11 @@ test("gauge forwards title, value and bounds, and rejects non-finite values and 
   expect(() => host.setEvents(node, { change: () => undefined }, () => false, {})).toThrow("unsupported 'change' event")
   expect(() => host.insertBefore(node, host.createText("Battery"), undefined)).toThrow("cannot contain children")
   for (const kind of ["progress", "stepper"]) {
-    expect(() => host.setProp(host.createElement(kind), "bounds", { lower: 0, upper: 1 })).toThrow("unsupported property")
+    expect(() => host.setProp(host.createElement(kind, {}), "bounds", { lower: 0, upper: 1 })).toThrow("unsupported property")
   }
   for (const kind of ["progress", "slider", "stepper"]) {
-    expect(() => host.setProp(host.createElement(kind), "currentValueLabel", "1")).toThrow("unsupported property")
-    expect(() => host.setProp(host.createElement(kind), "boundsLabels", { minimum: "0", maximum: "1" })).toThrow("unsupported property")
+    expect(() => host.setProp(host.createElement(kind, {}), "currentValueLabel", "1")).toThrow("unsupported property")
+    expect(() => host.setProp(host.createElement(kind, {}), "boundsLabels", { minimum: "0", maximum: "1" })).toThrow("unsupported property")
   }
   expect(writes).toEqual([])
 })

@@ -11,13 +11,13 @@ test("stock styles and fractional slider settings validate before writing and cl
     ["gauge", "gaugeStyle", "accessoryCircularCapacity", "circular"], ["secureField", "textFieldStyle", "squareBorder", "bordered"],
     ["stepper", "controlSize", "mini", "medium"]
   ] as const) {
-    const node = host.createElement(kind)
+    const node = host.createElement(kind, {})
     host.setProp(node, key, valid)
     expect(() => host.setProp(node, key, invalid)).toThrow(TypeError)
     host.setProp(node, key, undefined)
     expect(writes.splice(0)).toEqual([valid, ""])
   }
-  const slider = host.createElement("slider")
+  const slider = host.createElement("slider", {})
   host.setProp(slider, "value", -2.5)
   host.setProp(slider, "step", 0.5)
   host.setProp(slider, "bounds", { lower: -4, upper: 2 })

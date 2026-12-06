@@ -10,7 +10,7 @@ function fixture(kind: string) {
     __suSet: (_, key, value) => { if (key === "style") writes.push(value) },
     __suInsert() {}, __suRemove() {}, __suListen() {}
   })
-  const node = host.createElement(kind)
+  const node = host.createElement(kind, {})
   return { set: (value: unknown) => host.setProp(node, "style", value), writes }
 }
 

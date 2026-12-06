@@ -1,10 +1,10 @@
-import { isComponent } from "@effect/ui/Component"
+import { isComponent } from "effect/ui/Component"
 import * as adapter from "effect-swiftui"
 
 type Exports = Record<string, unknown>
 type Load = (require: (name: string) => unknown, module: { exports: Exports }) => void
 type Swap = (first: Exports, next: Exports, names: string[]) => boolean
-const swapKey = Symbol.for("@effect/ui/hot/swap")
+const swapKey = Symbol.for("effect/ui/hot/swap")
 
 export function install(dependencies: Exports) {
   const host = globalThis as typeof globalThis & {

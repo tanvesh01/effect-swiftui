@@ -1,8 +1,8 @@
 import { expect, test } from "bun:test"
 import { type Bridge, component, type Elements, makeHost, mount, type NativeNode } from "effect-swiftui"
 import { findNative, type InspectionBridge, liveRoot, visualHistory } from "../../src/native-inspection.js"
-import * as Command from "@effect/ui/Command"
-import * as MessageLog from "@effect/ui/MessageLog"
+import * as Command from "effect/ui/Command"
+import * as MessageLog from "effect/ui/MessageLog"
 import * as Effect from "effect/Effect"
 import * as Exit from "effect/Exit"
 import * as Schema from "effect/Schema"
@@ -173,8 +173,8 @@ test("list accepts rows and box styles only", () => {
     __suRoot: handle(), __suCreate: handle, __suSet: (_, key, value) => { writes.push([key, value]) },
     __suInsert(_, node) { inserts.push(node) }, __suRemove() {}, __suListen() {}
   })
-  const list = host.createElement("list")
-  const label = host.createElement("label"), text = host.createText("Plain row"), nested = host.createElement("list")
+  const list = host.createElement("list", {})
+  const label = host.createElement("label", {}), text = host.createText("Plain row"), nested = host.createElement("list", {})
   for (const child of [label, text, nested]) host.insertBefore(list, child, undefined)
   expect(inserts).toEqual([label, text, nested])
   expect([host.nextOf(label), host.nextOf(text), host.parentOf(nested)]).toEqual([text, nested, list])
@@ -287,7 +287,7 @@ test("navigation retains the mounted draft across model navigation and a native 
     check([])
     expect(backs).toEqual([["café"]])
     expect(nodes.get(field)!.text).toBe("unsent draft")
-    const host = makeHost(bridge), probe = host.createElement("navigationStack")
+    const host = makeHost(bridge), probe = host.createElement("navigationStack", {})
     for (const bad of ["route", [1], [""], ["x", "x"], ["e\u0301"], ["\ud800"], Array(1)]) {
       expect(() => host.setProp(probe, "path", bad)).toThrow(TypeError)
     }
@@ -352,7 +352,7 @@ test("tab switches retain keyed routes and drafts; removing a tab releases only 
 
 test("read-only label replays committed text, line limit, truncation and alignment separately from the live row", async () => {
   const { nodes, bridge, control } = fakeBridge(), host = makeHost(bridge)
-  const probe = host.createElement("label")
+  const probe = host.createElement("label", {})
   host.setProp(probe, "lineLimit", Number.MAX_SAFE_INTEGER)
   for (const invalid of [0, -1, 1.5, NaN, Infinity, Number.MAX_SAFE_INTEGER + 1, "2", { lower: 1, upper: 3 }]) {
     expect(() => host.setProp(probe, "lineLimit", invalid)).toThrow(TypeError)
@@ -373,12 +373,12 @@ test("read-only label replays committed text, line limit, truncation and alignme
     expect(() => host.setProp(probe, "multilineTextAlignment", invalid)).toThrow(TypeError)
   }
   for (const kind of ["labeledContent", "symbolLabel", "textField", "row"]) {
-    expect(() => host.setProp(host.createElement(kind), "lineLimit", 1)).toThrow("unsupported property")
-    expect(() => host.setProp(host.createElement(kind), "lineSpacing", 0)).toThrow("unsupported property")
-    expect(() => host.setProp(host.createElement(kind), "minimumScaleFactor", 1)).toThrow("unsupported property")
-    expect(() => host.setProp(host.createElement(kind), "allowsTightening", false)).toThrow("unsupported property")
-    expect(() => host.setProp(host.createElement(kind), "truncationMode", "tail")).toThrow("unsupported property")
-    expect(() => host.setProp(host.createElement(kind), "multilineTextAlignment", "center")).toThrow("unsupported property")
+    expect(() => host.setProp(host.createElement(kind, {}), "lineLimit", 1)).toThrow("unsupported property")
+    expect(() => host.setProp(host.createElement(kind, {}), "lineSpacing", 0)).toThrow("unsupported property")
+    expect(() => host.setProp(host.createElement(kind, {}), "minimumScaleFactor", 1)).toThrow("unsupported property")
+    expect(() => host.setProp(host.createElement(kind, {}), "allowsTightening", false)).toThrow("unsupported property")
+    expect(() => host.setProp(host.createElement(kind, {}), "truncationMode", "tail")).toThrow("unsupported property")
+    expect(() => host.setProp(host.createElement(kind, {}), "multilineTextAlignment", "center")).toThrow("unsupported property")
   }
   expect(() => host.setProp(host.createText("raw"), "lineLimit", 1)).toThrow("unsupported property")
   const limits = [1, null, undefined] as const
@@ -645,7 +645,7 @@ test.each(["groupBox", "untitledGroupBox"] as const)("%s keeps its children and 
   const { nodes, bridge, listened, control } = fakeBridge()
   if (kind === "untitledGroupBox") {
     const host = makeHost(bridge)
-    expect(() => host.setProp(host.createElement(kind), "title", "")).toThrow("unsupported property")
+    expect(() => host.setProp(host.createElement(kind, {}), "title", "")).toThrow("unsupported property")
   }
   const Card = component({ name: "Card", model: Schema.Boolean, message: Schema.Literal("Edit") }).make({
     init: () => false, update: ({ model }) => !model,
@@ -806,9 +806,9 @@ test("a section belongs directly in a list and takes only a verbatim title", () 
     __suRoot: handle(), __suCreate: handle, __suSet: (_, key, value) => { writes.push([key, value]) },
     __suInsert() {}, __suRemove() {}, __suListen() {}
   })
-  const list = host.createElement("list"), section = host.createElement("section")
+  const list = host.createElement("list", {}), section = host.createElement("section", {})
   host.insertBefore(list, section, undefined)
-  const row = host.createElement("label"), text = host.createText("Plain row")
+  const row = host.createElement("label", {}), text = host.createText("Plain row")
   host.insertBefore(section, row, undefined)
   host.insertBefore(section, text, undefined)
   expect([host.parentOf(row), host.nextOf(row)]).toEqual([section, text])
@@ -820,8 +820,8 @@ test("a section belongs directly in a list and takes only a verbatim title", () 
     expect(() => host.setProp(section, key, undefined)).toThrow(/unsupported property|style/)
   }
   expect(() => host.setEvents(section, { change: () => undefined }, () => false, {})).toThrow("unsupported 'change' event")
-  for (const parent of [host.createElement("stack"), host.createElement("scroll"), host.createElement("section"), host.createElement("custom:Card")]) {
-    expect(() => host.insertBefore(parent, host.createElement("section"), undefined)).toThrow("must be a direct child of <list>")
+  for (const parent of [host.createElement("stack", {}), host.createElement("scroll", {}), host.createElement("section", {}), host.createElement("custom:Card", {})]) {
+    expect(() => host.insertBefore(parent, host.createElement("section", {}), undefined)).toThrow("must be a direct child of <list>")
   }
   expect(writes).toEqual([])
 })
@@ -950,7 +950,7 @@ test("a footed section needs its footer before insertion and cannot drop it", ()
     __suRoot: handle(), __suCreate: handle, __suSet: (_, key, value) => { writes.push([key, value]) },
     __suInsert() {}, __suRemove() {}, __suListen() {}
   })
-  const list = host.createElement("list"), footed = host.createElement("sectionWithFooter")
+  const list = host.createElement("list", {}), footed = host.createElement("sectionWithFooter", {})
   expect(() => host.insertBefore(list, footed, undefined)).toThrow("needs its 'footer' before insertion")
   expect(host.parentOf(footed)).toBeUndefined()
   for (const invalid of [undefined, null, 3, false]) expect(() => host.setProp(footed, "footer", invalid)).toThrow(TypeError)
@@ -965,10 +965,10 @@ test("a footed section needs its footer before insertion and cannot drop it", ()
   for (const key of ["style", "accessibilityIdentifier", "accessibilityHint", "value"]) {
     expect(() => host.setProp(footed, key, undefined)).toThrow(/unsupported property/)
   }
-  expect(() => host.setProp(host.createElement("section"), "footer", "x")).toThrow("unsupported property 'footer' on <section>")
-  const elsewhere = host.createElement("sectionWithFooter")
+  expect(() => host.setProp(host.createElement("section", {}), "footer", "x")).toThrow("unsupported property 'footer' on <section>")
+  const elsewhere = host.createElement("sectionWithFooter", {})
   host.setProp(elsewhere, "footer", "x")
-  expect(() => host.insertBefore(host.createElement("stack"), elsewhere, undefined)).toThrow("<sectionWithFooter> must be a direct child of <list>")
+  expect(() => host.insertBefore(host.createElement("stack", {}), elsewhere, undefined)).toThrow("<sectionWithFooter> must be a direct child of <list>")
   expect(writes).toEqual([["footer", "x"]])
 })
 

@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test"
-import * as MessageLog from "@effect/ui/MessageLog"
+import * as MessageLog from "effect/ui/MessageLog"
 import { type Bridge, component, type Elements, makeHost, mount, type NativeNode, type SubmitLabel } from "effect-swiftui"
 import * as Effect from "effect/Effect"
 import * as Exit from "effect/Exit"
@@ -86,7 +86,7 @@ test.each(["textField", "secureField"] as const)("%s keeps accepted edits, resto
     expect(field.props.value).toBe(accepted)
   } finally { await Effect.runPromise(Scope.close(scope, Exit.void)) }
 
-  const host = makeHost(bridge), field = host.createElement(kind)
+  const host = makeHost(bridge), field = host.createElement(kind, {})
   expect(() => host.setProp(field, "focused", "true")).toThrow(TypeError)
   host.setProp(field, "focused", undefined)
   expect(nodes.get(field)!.props.focused).toBe("false")
@@ -99,7 +99,7 @@ test.each(["textField", "secureField"] as const)("%s keeps accepted edits, resto
     expect(nodes.get(field)!.props.submitLabel).toBe(label)
   }
   for (const label of ["", "Search", "automatic", null, true]) expect(() => host.setProp(field, "submitLabel", label)).toThrow(TypeError)
-  expect(() => host.setProp(host.createElement("textEditor"), "submitLabel", "return")).toThrow("unsupported property")
+  expect(() => host.setProp(host.createElement("textEditor", {}), "submitLabel", "return")).toThrow("unsupported property")
   for (const key of ["value", "placeholder"]) expect(() => host.setProp(field, key, false)).toThrow(TypeError)
   for (const key of ["axis", "title"]) expect(() => host.setProp(field, key, "x")).toThrow("unsupported property")
   const events: unknown[] = []
