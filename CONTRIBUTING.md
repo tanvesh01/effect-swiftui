@@ -17,14 +17,6 @@ bun install --frozen-lockfile --ignore-scripts
 bun run demo
 ```
 
-## Layout
-
-- `src/`: the `effect-swiftui` npm adapter (TypeScript).
-- `Sources/EffectSwiftUI/`: the Swift package that renders the Effect UI tree with SwiftUI.
-- `scripts/init.ts` and `scripts/starter/`: the `effect-swiftui-init` app template.
-- `docs/`: the documentation site. Run `bun install` and `bun run dev` in `docs/` to preview it.
-- `examples/`, `apps/`, `Apple/`: example apps such as Travel Notebook and Work Brief.
-
 ## Before you open a pull request
 
 ```sh

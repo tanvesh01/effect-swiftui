@@ -29,22 +29,6 @@ body:
       placeholder: "1.3.14"
     validations:
       required: true
-  - type: input
-    id: package
-    attributes:
-      label: effect-swiftui version
-      description: npm package and Swift package versions, if they differ.
-      placeholder: "0.7.2"
-  - type: dropdown
-    id: target
-    attributes:
-      label: Target
-      multiple: true
-      options:
-        - macOS app
-        - iOS simulator
-        - iOS device
-        - Not app-specific (install, bundle, or docs)
   - type: textarea
     id: command
     attributes:
