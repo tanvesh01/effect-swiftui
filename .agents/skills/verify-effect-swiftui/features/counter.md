@@ -14,7 +14,7 @@ Launch the generated app. Click `Count: 0` in the main window.
 
 Preconditions: a fresh starter process and GUI permissions from doctor.
 
-Run `scripts/run.sh counter` from the skill directory. The log must show a press on `Count: 0` and discovery of `Count: 1` in the same PID. Compare `before.png` and `after.png`.
+Run `scripts/run.sh counter` from the skill directory. Require DevTools to apply `Count` to `/App`, change `model.count` from 0 to 1, and show `Count: 1` on the native button. Compare `before.png` and `after.png`. Use `scripts/run.sh counter-click` only to check the button wiring itself.
 
 ## Gotchas
 

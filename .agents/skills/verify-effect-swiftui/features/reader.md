@@ -15,7 +15,7 @@ Open Travel Notebook on My Mac. Click `Postcards from Naples` in Tasks, then `A 
 
 Preconditions: built-in sample documents, default Tasks selection, and no server on port 47831.
 
-Run `scripts/run.sh notebook` from the skill directory. Start with the itinerary's `Trip planner` visible. After the first press, require `I still have the paper bag from that first sfogliatella.` After the second, require `Ask which nights still have two bunks together.` Compare the reader in all three captures.
+Run `scripts/run.sh notebook` from the skill directory. Start with `model.documentID` equal to `alpine-trip` and the itinerary's `Trip planner` visible. Dispatch `OpenedDocument` for `naples`, then `OpenedInboxNote` for `hut-reply`. Require each ID in the root model and the corresponding native reader text: `I still have the paper bag from that first sfogliatella.` then `Ask which nights still have two bunks together.` This starts at the root message handler, not the queue or Inbox button.
 
 ## Gotchas
 

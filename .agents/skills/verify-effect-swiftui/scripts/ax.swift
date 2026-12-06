@@ -45,6 +45,11 @@ switch (args.first ?? "", args.count) {
 case ("launch", 2):
     let config = NSWorkspace.OpenConfiguration()
     config.createsNewApplicationInstance = true
+    config.activates = false
+    config.arguments = ["-ApplePersistenceIgnoreState", "YES"]
+    if let port = ProcessInfo.processInfo.environment["VERIFY_DEVTOOLS_PORT"] {
+        config.environment = ["EFFECT_SWIFTUI_DEVTOOLS": "dispatch", "EFFECT_SWIFTUI_DEVTOOLS_PORT": port]
+    }
     NSWorkspace.shared.openApplication(at: URL(fileURLWithPath: args[1]), configuration: config) { app, error in
         guard let app else { fail(error?.localizedDescription ?? "Launch failed") }
         print(app.processIdentifier); exit(0)
@@ -62,9 +67,7 @@ case ("press", 4):
     guard AXUIElementPerformAction(waitFor(pid, args[2], args[3]), kAXPressAction as CFString) == .success else { fail("AXPress refused") }
     print("pressed \(args[2]) \"\(args[3])\"")
 case ("shot", 3):
-    // Raise our window, then capture only that window (never the whole display).
-    NSRunningApplication(processIdentifier: pid)?.activate()
-    Thread.sleep(forTimeInterval: 0.5)
+    // Capture only our window, without raising it or changing keyboard focus.
     let windows = CGWindowListCopyWindowInfo([.optionOnScreenOnly, .excludeDesktopElements], kCGNullWindowID) as? [[String: Any]] ?? []
     guard let id = windows.first(where: { $0[kCGWindowOwnerPID as String] as? pid_t == pid && $0[kCGWindowLayer as String] as? Int == 0 })?[kCGWindowNumber as String] as? Int
     else { fail("no on-screen window for PID \(pid)") }
