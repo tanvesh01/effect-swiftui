@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test"
-import * as MessageLog from "@effect/ui/MessageLog"
+import * as MessageLog from "effect/ui/MessageLog"
 import { type Bridge, component, type Elements, makeHost, mount, type NativeNode } from "effect-swiftui"
 import { findNative, type InspectionBridge, liveRoot, visualHistory } from "../../src/native-inspection.js"
 import * as Effect from "effect/Effect"
@@ -40,12 +40,12 @@ test("labeledContent forwards title and value verbatim", () => {
     __suInsert() {}, __suRemove() {}, __suListen() {}
   })
   expect(schema["x-node-props"].value.labeledContent).toBe(true)
-  const node = host.createElement("labeledContent")
+  const node = host.createElement("labeledContent", {})
   for (const value of [true, false, true, undefined]) host.setProp(node, "labelsHidden", value)
   expect(writes.splice(0)).toEqual([["labelsHidden", "true"], ["labelsHidden", "false"], ["labelsHidden", "true"], ["labelsHidden", "false"]])
   expect(() => host.setProp(node, "labelsHidden", "false")).toThrow(TypeError)
   for (const kind of ["checkbox", "stepper", "button", "textField", "secureField", "form"]) {
-    expect(() => host.setProp(host.createElement(kind), "labelsHidden", true)).toThrow("unsupported property")
+    expect(() => host.setProp(host.createElement(kind, {}), "labelsHidden", true)).toThrow("unsupported property")
   }
   // Markdown, format specifiers, interpolation syntax and spaces reach SwiftUI unchanged; Swift draws them verbatim.
   for (const [key, value] of [["title", "**Total** %@"], ["value", "\\(price) _12_ 50%"], ["value", ""], ["value", undefined],
@@ -66,7 +66,7 @@ test("labeledContent forwards title and value verbatim", () => {
   expect(() => host.insertBefore(node, host.createText("x"), undefined)).toThrow("cannot contain children")
   // Kinds that own a `value` by hand keep their own rules; others reject it.
   for (const kind of ["symbolLabel", "button", "checkbox", "section"]) {
-    expect(() => host.setProp(host.createElement(kind), "value", "x")).toThrow("unsupported property")
+    expect(() => host.setProp(host.createElement(kind, {}), "value", "x")).toThrow("unsupported property")
   }
   expect(writes).toEqual([])
 })

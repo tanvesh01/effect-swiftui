@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test"
-import * as MessageLog from "@effect/ui/MessageLog"
+import * as MessageLog from "effect/ui/MessageLog"
 import { type Bridge, component, type Elements, makeHost, mount, type NativeNode } from "effect-swiftui"
 import { type InspectionBridge, liveRoot, visualHistory } from "../../src/native-inspection.js"
 import * as Effect from "effect/Effect"
@@ -61,7 +61,7 @@ test("shape fill, stroke and corner radius are validated per prop and stay apart
     __suInsert() {}, __suRemove() {}, __suListen() {}
   })
   for (const kind of shapes) {
-    const node = host.createElement(kind)
+    const node = host.createElement(kind, {})
     host.setProp(node, "fill", "accent")
     host.setProp(node, "fill", { light: "#FF000080", dark: "#00ff00" })
     host.setProp(node, "fill", undefined)
@@ -94,7 +94,7 @@ test("shape fill, stroke and corner radius are validated per prop and stay apart
     expect(() => host.setEvents(node, { press: () => undefined }, () => false, {})).toThrow("unsupported 'press' event")
     expect(() => host.insertBefore(node, host.createText("x"), undefined)).toThrow("cannot contain children")
   }
-  const rounded = host.createElement("roundedRectangle")
+  const rounded = host.createElement("roundedRectangle", {})
   for (const value of [0, -0, 8.5, 1e21, undefined]) host.setProp(rounded, "cornerRadius", value)
   expect(writes.splice(0)).toEqual([["cornerRadius", "0"], ["cornerRadius", "0"], ["cornerRadius", "8.5"],
     ["cornerRadius", "1e+21"], ["cornerRadius", "0"]])
@@ -102,8 +102,8 @@ test("shape fill, stroke and corner radius are validated per prop and stay apart
     expect(() => host.setProp(rounded, "cornerRadius", invalid)).toThrow(TypeError)
   }
   // `fill` belongs to shapes only; the box background stays style.fill.
-  expect(() => host.setProp(host.createElement("label"), "fill", "accent")).toThrow("unsupported property")
-  expect(() => host.setProp(host.createElement("stack"), "stroke", { color: "accent", lineWidth: 1 })).toThrow("unsupported property")
+  expect(() => host.setProp(host.createElement("label", {}), "fill", "accent")).toThrow("unsupported property")
+  expect(() => host.setProp(host.createElement("stack", {}), "stroke", { color: "accent", lineWidth: 1 })).toThrow("unsupported property")
   expect(writes).toEqual([])
 })
 
@@ -233,7 +233,7 @@ test("cornerStyle is validated, written to the live shape, and cleared to SwiftU
     __suInsert() {}, __suRemove() {}, __suListen() {}
   })
   for (const kind of ["roundedRectangle", "capsule"] as const) {
-    const node = host.createElement(kind)
+    const node = host.createElement(kind, {})
     for (const value of ["circular", "continuous", undefined]) host.setProp(node, "cornerStyle", value)
     expect([kind, writes.splice(0)]).toEqual([kind, [["cornerStyle", "circular"], ["cornerStyle", "continuous"], ["cornerStyle", ""]]])
     for (const invalid of ["", "round", "Circular", " continuous", ".circular", null, 0, true, ["circular"]]) {
@@ -241,7 +241,7 @@ test("cornerStyle is validated, written to the live shape, and cleared to SwiftU
     }
   }
   for (const kind of ["rectangle", "circle", "ellipse", "label"]) {
-    expect(() => host.setProp(host.createElement(kind), "cornerStyle", "circular")).toThrow("unsupported property")
+    expect(() => host.setProp(host.createElement(kind, {}), "cornerStyle", "circular")).toThrow("unsupported property")
   }
   expect(writes).toEqual([])
 
@@ -315,7 +315,7 @@ test("cornerSize takes precedence over cornerRadius in any write order, in live 
     __suRoot: handle(), __suCreate: handle, __suSet: (_, key, value) => { writes.push([key, value]) },
     __suInsert() {}, __suRemove() {}, __suListen() {}
   })
-  const node = host.createElement("roundedRectangle")
+  const node = host.createElement("roundedRectangle", {})
   // Both forms at once, in either order, are valid states; neither write checks the other prop.
   for (const [key, value] of [["cornerSize", { width: 30, height: 10 }], ["cornerRadius", 8], ["cornerSize", undefined],
     ["cornerSize", { height: 0, width: 1e21 }], ["cornerRadius", undefined], ["cornerSize", { width: -0, height: 2.5 }]] as const) {
@@ -328,7 +328,7 @@ test("cornerSize takes precedence over cornerRadius in any write order, in live 
     expect(() => host.setProp(node, "cornerSize", invalid)).toThrow(TypeError)
   }
   for (const kind of ["rectangle", "capsule", "circle", "ellipse", "stack"]) {
-    expect(() => host.setProp(host.createElement(kind), "cornerSize", { width: 1, height: 1 })).toThrow("unsupported property")
+    expect(() => host.setProp(host.createElement(kind, {}), "cornerSize", { width: 1, height: 1 })).toThrow("unsupported property")
   }
   expect(writes).toEqual([])
 

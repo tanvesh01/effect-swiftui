@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test"
-import { build } from "@effect/ui/View"
+import { build } from "effect/ui/View"
 import { defineNativeContainer, defineNativeView, Menu, Picker } from "effect-swiftui"
 
 test("custom declarations keep their own props and optional handler", () => {

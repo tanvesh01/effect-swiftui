@@ -13,7 +13,6 @@ const errors = []
 const version = pkg.version
 const effect = pkg.devDependencies.effect
 const bun = pkg.packageManager.replace(/^bun@/, "")
-const uiCommit = pkg.dependencies["@effect/ui"].split("@").pop()
 const swiftTools = read("Package.swift").match(/^\/\/ swift-tools-version: *([\d.]+)/)?.[1]
 
 // Each rule: a regex whose first group is a pin, and the value it must equal.
@@ -26,8 +25,6 @@ const rules = [
   { name: "effect version", re: /(?<![\w/-])effect@(\d[\w.-]*)/g, want: effect },
   { name: "Bun version", re: /\bBun (\d+\.\d+\.\d+)/g, want: bun },
   { name: "Effect SwiftUI version", re: /Effect SwiftUI (\d+\.\d+\.\d+)/g, want: version },
-  { name: "Effect UI commit", re: /Effect UI commit `(\w+)`/g, want: uiCommit },
-  { name: "@effect/ui preview", re: /pkg\.pr\.new\/Effect-TS\/ui\/@effect\/ui@(\w+)/g, want: uiCommit },
   { name: "Swift tools version", re: /Swift tools (\d+\.\d+)/g, want: swiftTools },
 ]
 

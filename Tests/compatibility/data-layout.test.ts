@@ -18,7 +18,7 @@ test("a row distinguishes hover boundaries, context actions and file drops", () 
   let send: ((payload: unknown) => void) | null = null
   const host = makeHost({ __suRoot: handle(), __suCreate: handle, __suInsert() {}, __suRemove() {}, __suSet() {},
     __suListen: (_, callback) => { send = callback } })
-  const row = host.createElement("row"), events: unknown[] = []
+  const row = host.createElement("row", {}), events: unknown[] = []
   host.setEvents(row, { mouseenter() {}, mouseleave() {}, contextAction() {}, drop() {} },
     (event, _, value) => { events.push([event, value]); return true }, {})
   const files = [{ name: "a.txt", url: "file:///a.txt" }]
@@ -32,7 +32,7 @@ test("layout values are scoped, validated and clearable before the native write"
   const handle = (): NativeNode => Object.create(null), writes: string[] = []
   const host = makeHost({ __suRoot: handle(), __suCreate: handle, __suInsert() {}, __suRemove() {}, __suListen() {},
     __suSet: (_, key, value) => writes.push(`${key}:${value}`) })
-  const set = (kind: string, key: string, value: unknown) => host.setProp(host.createElement(kind), key, value)
+  const set = (kind: string, key: string, value: unknown) => host.setProp(host.createElement(kind, {}), key, value)
   for (const visibility of ["automatic", "hidden", "never", "visible", undefined]) set("scroll", "scrollIndicators", visibility)
   set("grid", "horizontalSpacing", 0); set("gridRow", "alignment", "lastTextBaseline"); set("spacer", "minLength", undefined)
   set("list", "rowIDs", []); set("list", "rowIDs", undefined)
@@ -49,7 +49,7 @@ test("table rejects ambiguous identities before writing and clears independent p
   const writes: string[] = []
   const host = makeHost({ __suRoot: handle(), __suCreate: handle, __suInsert() {}, __suRemove() {}, __suListen() {},
     __suSet: (_, key, value) => writes.push(`${key}:${value}`) })
-  const table = host.createElement("table")
+  const table = host.createElement("table", {})
   const row = { id: "r1", cells: { name: "North" } }
   for (const rows of [[row, row], [{ ...row, id: "e\u0301" }], [{ ...row, cells: { name: 12 } }]]) {
     expect(() => host.setProp(table, "rows", rows)).toThrow(TypeError)

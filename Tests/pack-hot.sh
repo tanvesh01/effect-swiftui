@@ -9,7 +9,7 @@ archive=$(npm pack --silent --ignore-scripts --pack-destination "$scratch")
 cp src/counter.ts "$scratch/app/counter.ts"
 cp Tests/compatibility/reading-column.ts "$scratch/app/reading-column.ts"
 cp Tests/compatibility/record-editor.ts "$scratch/app/record-editor.ts"
-bun -e 'const p = await Bun.file("package.json").json(); console.log(JSON.stringify({private:true,scripts:{start:"effect-swiftui-bundle-hot counter.ts ../bootstrap.js"},dependencies:{"effect-swiftui":"file:../"+process.argv[1],effect:p.devDependencies.effect,"@effect/ui":p.dependencies["@effect/ui"]}}))' "$archive" > "$scratch/app/package.json"
+bun -e 'const p = await Bun.file("package.json").json(); console.log(JSON.stringify({private:true,scripts:{start:"effect-swiftui-bundle-hot counter.ts ../bootstrap.js"},dependencies:{"effect-swiftui":"file:../"+process.argv[1],effect:p.devDependencies.effect}}))' "$archive" > "$scratch/app/package.json"
 cd "$scratch/app"
 bun install --ignore-scripts
 # Compile the shipped starter with only the dependencies available to a consumer.

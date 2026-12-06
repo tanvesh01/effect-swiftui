@@ -1,6 +1,6 @@
 import "effect-swiftui/runtime"
-import * as Command from "@effect/ui/Command"
-import * as UiSchema from "@effect/ui/UiSchema"
+import * as Command from "effect/ui/Command"
+import * as UiSchema from "effect/ui/UiSchema"
 import { component, copyText, Menu, Picker, start, Toolbar } from "effect-swiftui"
 import { ActionLabel } from "effect-swiftui/drawing"
 import { MaterialCapsule } from "effect-swiftui/insets"

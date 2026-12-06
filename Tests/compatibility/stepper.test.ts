@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test"
-import * as MessageLog from "@effect/ui/MessageLog"
+import * as MessageLog from "effect/ui/MessageLog"
 import { type Bridge, component, type Elements, makeHost, mount, type NativeNode } from "effect-swiftui"
 import { findNative, type InspectionBridge, liveRoot, visualHistory } from "../../src/native-inspection.js"
 import * as Effect from "effect/Effect"
@@ -35,7 +35,7 @@ function fixture() {
 
 test("stepper forwards title, integer value, range and step, and rejects values that are not exact integers", () => {
   const { host, writes } = fixture()
-  const node = host.createElement("stepper")
+  const node = host.createElement("stepper", {})
   host.setProp(node, "title", "Guests")
   host.setProp(node, "range", { lower: -3, upper: 8, extra: true })
   host.setProp(node, "step", 2)
@@ -62,7 +62,7 @@ test("stepper forwards title, integer value, range and step, and rejects values 
   expect(() => host.setEvents(node, { press: () => undefined }, () => false, {})).toThrow("unsupported 'press' event")
   expect(() => host.insertBefore(node, host.createText("Guests"), undefined)).toThrow("cannot contain children")
   for (const kind of ["progress", "button"]) {
-    expect(() => host.setProp(host.createElement(kind), "step", 1)).toThrow("unsupported property")
+    expect(() => host.setProp(host.createElement(kind, {}), "step", 1)).toThrow("unsupported property")
   }
   expect(writes).toEqual([])
 })

@@ -1,5 +1,5 @@
 import { component, defineNativeView, makeHost, SwiftUI, type Bridge } from "../../src/swiftui.ts"
-import * as Renderer from "@effect/ui/Renderer"
+import * as Renderer from "effect/ui/Renderer"
 import * as Effect from "effect/Effect"
 import * as Exit from "effect/Exit"
 import * as Schema from "effect/Schema"

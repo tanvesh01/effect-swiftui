@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test"
-import * as MessageLog from "@effect/ui/MessageLog"
+import * as MessageLog from "effect/ui/MessageLog"
 import { type Bridge, component, type Elements, makeHost, mount, type NativeNode } from "effect-swiftui"
 import { findNative, type InspectionBridge, liveRoot, visualHistory } from "../../src/native-inspection.js"
 import * as Effect from "effect/Effect"
@@ -40,7 +40,7 @@ function fixture() {
 
 test("symbol label forwards verbatim titles and SF Symbol names, and clears with the string sentinel", () => {
   const { host, writes } = fixture()
-  const node = host.createElement("symbolLabel")
+  const node = host.createElement("symbolLabel", {})
   for (const [key, value] of [["title", "完了 50%"], ["systemImage", "0.circle"], ["systemImage", "square.and.arrow.up.fill"],
     ["systemImage", undefined], ["title", undefined], ["style", { textStyle: "caption", foreground: "accent" }],
     ["accessibilityHint", "Opens"], ["accessibilityIdentifier", "inbox"]] as const) host.setProp(node, key, value)
@@ -60,13 +60,13 @@ test("symbol label forwards verbatim titles and SF Symbol names, and clears with
 
 test("the plain label keeps its text-only props and styles", () => {
   const { host, writes } = fixture()
-  const label = host.createElement("label")
+  const label = host.createElement("label", {})
   host.setProp(label, "value", "Inbox")
   host.setProp(label, "style", { textStyle: "title", foreground: "primary" })
   expect(writes.splice(0)).toEqual([["value", "Inbox"], ["style", JSON.stringify({ textStyle: "title", foreground: "primary" })]])
   for (const key of ["systemImage", "title"]) expect(() => host.setProp(label, key, "folder")).toThrow("unsupported property")
   // Text styles stay limited to the two label kinds.
-  expect(() => host.setProp(host.createElement("button"), "style", { textStyle: "title" })).toThrow("style.textStyle")
+  expect(() => host.setProp(host.createElement("button", {}), "style", { textStyle: "title" })).toThrow("style.textStyle")
 })
 
 test("history redraws committed symbol labels while find and the live label follow the current state", async () => {

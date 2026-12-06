@@ -1,7 +1,7 @@
 import { expect, test } from "bun:test"
 import { type Bridge, component, type Elements, makeHost, mount, type NativeNode } from "effect-swiftui"
 import { findNative, type InspectionBridge, liveRoot, visualHistory } from "../../src/native-inspection.js"
-import * as MessageLog from "@effect/ui/MessageLog"
+import * as MessageLog from "effect/ui/MessageLog"
 import * as Effect from "effect/Effect"
 import * as Exit from "effect/Exit"
 import * as Schema from "effect/Schema"
@@ -100,7 +100,7 @@ test("bridge writes are validated per prop and use string sentinels for SwiftUI 
     __suRoot: handle(), __suCreate: handle, __suSet: (_, key, value) => { writes.push([key, value]) },
     __suInsert() {}, __suRemove() {}, __suListen() {}
   })
-  const node = host.createElement("progress")
+  const node = host.createElement("progress", {})
   for (const [key, value] of [["value", 0], ["value", -0], ["value", 1e21], ["value", undefined],
     ["total", 1e-7], ["total", undefined], ["title", "Uploading"], ["title", undefined],
     ["accessibilityHint", "Uploads 3 files"], ["accessibilityHint", undefined]] as const) host.setProp(node, key, value)

@@ -2,7 +2,7 @@ import { $ } from "bun"
 import { type FSWatcher, readFileSync, watch } from "node:fs"
 import { homedir } from "node:os"
 import { join } from "node:path"
-import * as MessageLog from "@effect/ui/MessageLog"
+import * as MessageLog from "effect/ui/MessageLog"
 import * as Schema from "effect/Schema"
 
 const [platform, target] = process.argv.slice(2)

@@ -1,6 +1,6 @@
 import 'PACKAGE/runtime'
 import {component, defineNativeView, defineNativeContainer, start} from 'PACKAGE'
-import * as UI from '@effect/ui/UiSchema'
+import * as UI from 'effect/ui/UiSchema'
 import * as S from 'effect/Schema'
 const g = globalThis as any
 const stats = g.benchStats = {insert:0, create:0, checked:0}

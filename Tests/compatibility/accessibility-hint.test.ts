@@ -25,13 +25,13 @@ test("stock AX leaves forward verbatim hint updates and clear with the string br
   })
   const key = "accessibilityHint"
   for (const kind of ["button", "checkbox", "slider", "label"]) {
-    const node = host.createElement(kind)
+    const node = host.createElement(kind, {})
     for (const value of ["Shows 50%", "完了", undefined]) host.setProp(node, key, value)
     for (const invalid of [null, 3, false, {}]) expect(() => host.setProp(node, key, invalid)).toThrow(TypeError)
     expect(writes.splice(0)).toEqual([[node, key, "Shows 50%"], [node, key, "完了"], [node, key, ""]])
   }
   for (const kind of ["textEditor", "spacer", "divider", "stack", "row", "scroll", "custom:Card"]) {
-    expect(() => host.setProp(host.createElement(kind), key, "hint")).toThrow("unsupported property")
+    expect(() => host.setProp(host.createElement(kind, {}), key, "hint")).toThrow("unsupported property")
   }
   for (const node of [root, host.createText("text")]) {
     expect(() => host.setProp(node, key, "hint")).toThrow("unsupported property")
