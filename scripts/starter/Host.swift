@@ -14,7 +14,7 @@ struct StarterApp: App {
     var body: some Scene {
         WindowGroup {
             switch script {
-            case .success(let source): EffectSwiftUISurface(script: source, registrations: EffectAppViews.registrations)
+            case .success(let source): EffectAppViews.surface(script: source)
             case .failure(let error): Text("Cannot load App.js: \(error.localizedDescription)")
             }
         }

@@ -50,8 +50,8 @@ start(App, {})
 
 ## Adapter author versus app developer
 
-- **Author:** Provide one `native-view.ts` per package. Use flat `Schema.Struct` props with required `Schema.String` or `Schema.Boolean` fields. The event can be another such struct or `Schema.Boolean`. Run `effect-swiftui-codegen <adapter-dir>` after editing the contract. Ship `index.ts`, `native-view.ts`, `Package.swift`, and `Sources/`, including the generated `Bindings.swift`. Codegen executes the author's TypeScript; only run it on trusted adapter source.
+- **Author:** Provide one `native-view.ts` per package. Use `Schema.Struct` props with required string, boolean, number, or array fields. The event can be another such struct or `Schema.Boolean`. Numbers cross as finite `Double` values. Run `effect-swiftui-codegen <adapter-dir>` after editing the contract. Ship `index.ts`, `native-view.ts`, `Package.swift`, and `Sources/`, including the generated `Bindings.swift`. Codegen executes the author's TypeScript; only run it on trusted adapter source.
 - **Package:** Set `effectSwiftUI.module` in `package.json` to the Swift product and module name (for example `VoyageAdapter`). The package owns its native dependencies. It is separate from the renderer: apps without this adapter do not link Lottie.
 - **Consumer:** Install the packed adapter as a direct dependency. Run `effect-swiftui-prepare` from the app root after adding, updating, or removing adapters. This reads installed manifests, not adapter scripts, and rewrites the generated `EffectAppViews` package. Rebuild before using new native code. TypeScript-only screen edits do not need preparation.
 
-This prototype targets new starters. Existing hosts can use `NativeViewRegistration` directly. It does not add non-UI services, transitive adapter discovery, or automatic migration of existing Xcode projects.
+This prototype targets new starters. Existing hosts can use `NativeViewRegistration` directly. For a non-UI operation, see the [Swift Algorithms service](../algorithms-adapter). Preparation does not discover transitive adapters or migrate existing Xcode projects.
