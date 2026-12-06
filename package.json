@@ -2,6 +2,9 @@
   "name": "effect-swiftui",
   "version": "0.7.2",
   "description": "Render Effect UI components with SwiftUI on macOS and iOS.",
+  "keywords": ["swiftui", "effect", "macos", "ios", "typescript", "native-ui"],
+  "homepage": "https://tanvesh01.github.io/effect-swiftui/",
+  "bugs": { "url": "https://github.com/tanvesh01/effect-swiftui/issues" },
   "repository": { "type": "git", "url": "git+https://github.com/tanvesh01/effect-swiftui.git" },
   "license": "MIT",
   "type": "module",
@@ -19,6 +22,7 @@
   "files": ["src/swiftui.ts", "src/http.ts", "src/window.ts", "src/drawing.ts", "src/insets.ts", "src/runtime.js", "src/style.ts", "src/style-wire.ts", "src/chrome-wire.ts", "schema/style.schema.json", "schema/button-controls.json", "schema/presentation-controls.json", "schema/symbol-label-controls.json", "src/devtools.ts", "src/native-inspection.ts", "scripts/bundle-hot.ts", "scripts/hot-runtime.ts", "scripts/init.ts", "scripts/starter", "schema/input-controls.json", "schema/layout-controls.json"],
   "scripts": {
     "check": "tsc --noEmit",
+    "check:consistency": "node scripts/check-consistency.mjs",
     "catalog:refresh": "sh scripts/refresh-swiftui-catalog.sh",
     "generate:style": "sh scripts/generate-style.sh",
     "generate:chrome": "sh scripts/generate-chrome.sh",

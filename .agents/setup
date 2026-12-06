@@ -2,7 +2,7 @@
 set -euo pipefail
 
 cd "$(dirname "$0")/.."
-tools="$HOME/.cache/effect-appkit/tools"
+tools="$HOME/.cache/effect-swiftui/tools"
 
 # Match the Node major used by the native and documentation CI jobs.
 if [[ $(node -p 'process.versions.node.split(".")[0]' 2>/dev/null || true) != 24 ]]; then

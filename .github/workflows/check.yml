@@ -6,6 +6,24 @@ on:
 permissions:
   contents: read
 jobs:
+  consistency:
+    name: Version pins and llms.txt
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.3.14
+      - name: Build docs site
+        working-directory: docs
+        run: |
+          bun install --frozen-lockfile
+          node build-pages.mjs
+      - name: Check pins match package.json and llms.txt matches docs.json
+        run: node scripts/check-consistency.mjs docs/dist/client/llms.txt
   check:
     runs-on: macos-15
     steps:

@@ -1,6 +1,6 @@
 ---
 name: audit-effect-compatibility
-description: Audit Effect AppKit against the latest published Effect UI or parent Effect TypeScript package and upstream development head. Use for pin upgrades, release claims, renderer conformance, or finding missing macOS bindings.
+description: Audit effect-swiftui against the latest published Effect UI or parent Effect TypeScript package and upstream development head. Use for pin upgrades, release claims, renderer conformance, or finding missing macOS or iOS bindings.
 ---
 
 # Audit Effect compatibility
@@ -12,7 +12,7 @@ Invoke as `audit-effect-compatibility ui`, `audit-effect-compatibility effect`, 
 Record UTC date, adapter release (both npm and Swift tag/commit), checkout branch/SHA, open draft PRs, the lockfile's exact resolutions, `dependencies`/`overrides`, and the `effect` peer range. A declared range is not what shipped. Inspect npm tarball `package.json` and shipped entry points; compare the matching Swift tag, not just local `main`. Use a temporary directory for downloaded artifacts.
 
 ```sh
-npm view effect-appkit@latest version dist.tarball gitHead dependencies peerDependencies --json
+npm view effect-swiftui@latest version dist.tarball gitHead dependencies peerDependencies --json
 npm view effect@latest version dist.tarball gitHead repository peerDependencies engines --json
 git rev-parse HEAD
 gh pr list --json number,headRefName,baseRefName,isDraft,title

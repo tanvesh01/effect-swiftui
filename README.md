@@ -1,16 +1,31 @@
 # Effect SwiftUI
 
-Render Effect UI components in native macOS and iOS apps using SwiftUI. Use the `effect-swiftui` npm adapter with the `EffectSwiftUI` Swift package from [this repository](https://github.com/tanvesh01/effect-swiftui). See the [quickstart](https://tanvesh01.github.io/effect-swiftui/docs/quickstart) for installation.
+[![CI](https://github.com/tanvesh01/effect-swiftui/actions/workflows/check.yml/badge.svg?branch=main)](https://github.com/tanvesh01/effect-swiftui/actions/workflows/check.yml)
+[![npm](https://img.shields.io/npm/v/effect-swiftui)](https://www.npmjs.com/package/effect-swiftui)
+[![License: MIT](https://img.shields.io/github/license/tanvesh01/effect-swiftui)](LICENSE)
 
-For the SwiftUI API inventory, run `bun run catalog:refresh`. See [catalog inputs, matching rules and coverage evidence](research/swiftui-catalog.md).
+Write native macOS and iOS apps in TypeScript with Effect UI, rendered by SwiftUI.
+
+```sh
+bunx --package effect-swiftui@0.7.2 effect-swiftui-init MyApp
+```
+
+The command creates `MyApp`, installs matching dependencies, and opens it in Xcode. Select **My Mac** or an **iPhone simulator** and press **Run**. The [quickstart](https://tanvesh01.github.io/effect-swiftui/docs/quickstart) explains each step and how to add Effect SwiftUI to an existing app.
+
+**Requirements:** macOS 15+ or iOS 18+ targets, Swift tools 6.0, Xcode 26.3 (the version CI uses), and Bun 1.3.14. Apps that still target macOS 14 or iOS 17 can stay on 0.6.2.
+
+<!-- Init-to-running clip (about 15 s): run the command above, press Run in Xcode, click the counter.
+     Add the recording here, for example:
+     https://github.com/user-attachments/assets/<clip-id>
+-->
 
 ![Travel Notebook on macOS and in the iPhone simulator, with the Next Stop widget above the Mac app](docs/public/images/notebook-overview.webp)
 
 **Migrating from Effect AppKit?** The `effect-appkit` npm package and `EffectAppKit` Swift product are deprecated. Existing apps can use the [archived 0.2.x guides](https://tanvesh01.github.io/effect-swiftui/archive/appkit-0.2.x/) and [AppKit 0.2.1 release](https://github.com/tanvesh01/effect-swiftui/releases/tag/0.2.1). SwiftUI is a different renderer: its controls, native registration API and development tools are not drop-in replacements.
 
-This checkout includes built-in Textual Markdown rendering and requires macOS 15+ or iOS 18+. Apps that still target macOS 14 or iOS 17 can stay on 0.6.2.
+## Run the examples from a source checkout
 
-To run the examples from a source checkout on macOS 15+ with Xcode and Bun:
+On macOS 15+ with Xcode and Bun:
 
 ```sh
 bun install --frozen-lockfile --ignore-scripts
@@ -78,3 +93,11 @@ The Debug extension saves its latest snapshot or timeline callback in the App Gr
 ## Comparing the renderers
 
 The [benchmarks](benchmarks/README.md) include raw samples from a real notebook window as well as isolated renderer updates. They measure different things: input to a changed captured frame versus input through an offscreen layout/display flush.
+
+## SwiftUI API catalog
+
+For the SwiftUI API inventory, run `bun run catalog:refresh`. See [catalog inputs, matching rules and coverage evidence](research/swiftui-catalog.md).
+
+## Contributing
+
+See [CONTRIBUTING.md](CONTRIBUTING.md).
