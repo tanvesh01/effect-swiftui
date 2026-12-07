@@ -25,7 +25,15 @@ bun run check:consistency   # version pins in README, quickstart, AGENTS.md, and
 bun run test                # adapter tests, fixture bundles, and Swift tests
 ```
 
-`bun run test:windows` drives real app windows; run it from a terminal that has Accessibility permission.
+`bun run test:windows` drives the counter, Travel Notebook, and Work Brief windows. Run it from a macOS terminal with Accessibility permission. First install the Work Brief backend:
+
+```sh
+bun install --cwd apps/work-brief/backend --frozen-lockfile --ignore-scripts
+```
+
+To run [Work Brief](apps/work-brief) on its own, use `bun run work-brief` (Node.js 22.19+). This example embeds an existing SwiftUI screen. Its data stays in `.build/work-brief-home` by default.
+
+For performance measurements, see the [renderer and event benchmarks](benchmarks/README.md). For binding coverage, see the [SwiftUI API inventory](research/swiftui-catalog.md).
 
 Keep each pull request to one change. Describe how you verified it; for UI changes, add a screenshot or short clip. If you change generated wire models, run `bun run generate:style` and `bun run generate:chrome` and commit the output.
 

@@ -105,6 +105,12 @@ Run the app and press **Count: 0**. The SwiftUI button now reads **Count: 1**. S
 
 Ready to share your app? [Distribute your app from Xcode](./distribute.mdx).
 
+### When an embedded surface closes
+
+`start` owns the mounted Effect scope. When the surface disappears or its script changes, input stops. The JavaScriptCore context stays alive until scoped cleanup finishes; a replacement waits for cleanup. To stop early, call the function returned by `start` and await its promise. With `mount`, closing either the caller’s scope or the surface releases the tree without closing unrelated caller resources.
+
+An unhandled root failure displays a diagnostic in the surface. A child with a fallback recovers locally. A Command error mapped to a message goes through the normal model update.
+
 ## Run the repository example
 
 On a Mac, clone the SwiftUI release checkout (skip the first two commands if you already have it). The repository uses Bun 1.3.14:
@@ -121,6 +127,20 @@ The [full counter](https://github.com/tanvesh01/effect-swiftui/blob/0.8.0/src/co
 ## Change the starting step
 
 In the repository’s `src/counter.ts`, set `step: 5` in `init` and run `bun run demo` again. The first click now takes the count from **0** to **5**.
+
+### Reload without losing the count
+
+Run `bun run demo:watch`, increment the counter, and edit a label in `src/counter.ts`. Saving updates the label in the same window. A build error leaves the last good preview running; correct the error and save again.
+
+Keep the same root and export child components by name. Label, layout, and handler edits can preserve state when model, props, and child identities remain compatible. If the watcher reports that a reset is needed, stop and rerun it. Restart after changing mount props, adding package imports, or changing Swift code, registrations, or dependencies.
+
+To use hot reload in your own Bun app, build the bootstrap from the app directory:
+
+```sh
+NODE_ENV=development bun run effect-swiftui-bundle-hot src/app.ts dist/bootstrap.js
+```
+
+This command builds a script; it does not watch files or open a window. Load the bootstrap once in your Debug host and feed it each successful rebuild, as in the [counter launcher](https://github.com/tanvesh01/effect-swiftui/blob/main/scripts/watch-counter.sh). The installed `node_modules/effect-swiftui/scripts/bundle-hot.ts` accepts the same arguments. Outside watch mode, replacing the surface script replaces the runtime.
 
 ## Next: compose a macOS app in TypeScript
 

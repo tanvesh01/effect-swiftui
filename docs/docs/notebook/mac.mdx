@@ -76,3 +76,5 @@ This opens the native app and registers its widget. It needs a local **Apple Dev
 3. Open the [iPhone companion](./iphone.mdx) and select **Completed**. Check the booking on the Mac to make it appear there; uncheck it to remove it.
 
 Only the Alps itinerary’s checklist is shared across devices. Selecting a sidebar folder or changing a queue filter won’t rearrange the phone. The server stores committed edits in `.build/trip-sync/trip.sqlite`; stopping and restarting it does not reset the trip. Edits are not queued while disconnected.
+
+Set `TRIP_DB` to use another database. To import a saved checklist into an empty database, set `TRIP_SEED` to the path of its `trip.json`. On later launches the server uses the database.
