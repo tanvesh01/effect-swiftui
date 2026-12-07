@@ -2,6 +2,7 @@
 import { copyFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs"
 import { join } from "node:path"
 import pkg from "../package.json"
+import { prepare } from "./native-prepare"
 
 const [name, ...rest] = process.argv.slice(2)
 if (!name || !/^[A-Za-z][A-Za-z0-9-]*$/.test(name) || rest.some(arg => arg !== "--no-open")) {
@@ -36,6 +37,7 @@ if (install.exitCode !== 0) {
   console.error(`Project created. To retry: cd ${name} && bun install --ignore-scripts`)
   process.exit(install.exitCode || 1)
 }
+prepare(process.cwd())
 console.log(`Edit ${name}/src/App.ts. Open ${name}/${project}, select My Mac or an iPhone simulator, and press Run.`)
 if (process.platform === "darwin" && !rest.includes("--no-open")) {
   process.exit(Bun.spawnSync(["open", project], { stderr: "inherit" }).exitCode)

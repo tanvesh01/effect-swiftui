@@ -9,6 +9,7 @@ import * as Exit from "effect/Exit"
 import * as Fiber from "effect/Fiber"
 import * as Scope from "effect/Scope"
 import { type DevToolsBridge, hasDevTools, withDevTools } from "./devtools.js"
+import { encodeNativeJSON } from "./native-json.js"
 import { color as isStyleColor, cornerSize, encodeResizable, encodeStyle, shapeStroke, type ImageResizable, type StyleProps } from "./style.js"
 import type { StyleAlignment, StyleColor } from "./style-wire.js"
 import type { ChromeItem, ChromeMenu, ChromePicker, ChromeToolbar } from "./chrome-wire.js"
@@ -380,22 +381,7 @@ export const Toolbar = <Msg>(props: ChromeProps<ChromeToolbar>, perform: ChromeH
 export const WindowCommands = <Msg>(props: ChromeProps<ChromeMenu>, perform: ChromeHandler<Msg>) => nativeCommands(chromeProps(props), perform)
 
 function encodeProps(kind: CustomKind, props: unknown): string {
-  return JSON.stringify(props, function(key, value: unknown) {
-    // stringify runs toJSON before the replacer. Only accept the original data value.
-    if (Object.getOwnPropertyDescriptor(this, key)?.value === value) {
-      if (value === null || typeof value === "boolean" || typeof value === "string" ||
-        typeof value === "number" && Number.isFinite(value)) return value
-      if (Array.isArray(value)) {
-        // Dense indices plus length; reject extra fields that JSON would omit.
-        if (Reflect.ownKeys(value).length === value.length + 1) return value
-      } else if (typeof value === "object") {
-        const proto = Object.getPrototypeOf(value)
-        if ((proto === null || proto === Object.prototype) &&
-          Reflect.ownKeys(value).length === Object.keys(value).length) return value
-      }
-    }
-    throw new TypeError(`SwiftUI: 'props' on <${kind}> must be plain JSON data`)
-  })
+  return encodeNativeJSON(props, `SwiftUI: 'props' on <${kind}> must be plain JSON data`)
 }
 
 type ControlValue = boolean | number | string

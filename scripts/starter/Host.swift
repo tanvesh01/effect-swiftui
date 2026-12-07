@@ -1,3 +1,4 @@
+import EffectAppViews
 import EffectSwiftUI
 import SwiftUI
 
@@ -13,7 +14,7 @@ struct StarterApp: App {
     var body: some Scene {
         WindowGroup {
             switch script {
-            case .success(let source): EffectSwiftUISurface(script: source)
+            case .success(let source): EffectAppViews.surface(script: source)
             case .failure(let error): Text("Cannot load App.js: \(error.localizedDescription)")
             }
         }

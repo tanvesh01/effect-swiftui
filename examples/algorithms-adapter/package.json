@@ -1,0 +1,10 @@
+{
+  "name": "unique-ports-adapter",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": "./index.ts",
+  "effectSwiftUI": { "module": "PortAlgorithms", "kind": "service" },
+  "peerDependencies": { "effect": "4.2.0", "effect-swiftui": "0.8.0" },
+  "files": ["native-service.ts", "index.ts", "Package.swift", "Sources"]
+}

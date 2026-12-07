@@ -307,8 +307,10 @@ final class EffectSwiftUIRuntime {
     private var nextTimer = 0
     private var timers: [Int: (source: DispatchSourceTimer, callback: JSValue)] = [:]
     private var http: SurfaceHTTP?
+    private var nativeServices: SurfaceServices?
 
-    init(script: String, registrations: [NativeViewRegistration] = [], transport: EffectHTTPTransport? = nil) throws {
+    init(script: String, registrations: [NativeViewRegistration] = [], transport: EffectHTTPTransport? = nil, services: [NativeServiceRegistration] = []) throws {
+        nativeServices = try SurfaceServices(services)
         var byName: [String: NativeViewRegistration] = [:]
         for registration in registrations {
             guard !registration.name.isEmpty else { throw ScriptFailure(message: "Empty SwiftUI registration name") }
@@ -347,6 +349,8 @@ final class EffectSwiftUIRuntime {
         if let completion { closeCompletions.append(completion) }
         guard closingOwner == nil else { return }
         closingOwner = self
+        nativeServices?.close()
+        nativeServices = nil
         http?.close()
         http = nil
         #if DEBUG
@@ -879,6 +883,7 @@ final class EffectSwiftUIRuntime {
     private func installBridge(in context: JSContext, registrations: [String: NativeViewRegistration]) {
         func bind(_ key: String, _ value: Any) { context.setObject(value, forKeyedSubscript: key as NSString) }
         http?.install(bind)
+        nativeServices?.install(bind)
         #if DEBUG
         if let devTools {
             devTools.install(bind)

@@ -8,9 +8,11 @@ public struct EffectSwiftUISurface: View {
         let script: String
         let registrations: [NativeViewRegistration]
         let transport: EffectHTTPTransport?
+        let services: [NativeServiceRegistration]
 
         static func == (lhs: Self, rhs: Self) -> Bool {
             lhs.transport === rhs.transport && lhs.script.utf8.elementsEqual(rhs.script.utf8) &&
+                lhs.services.elementsEqual(rhs.services, by: { $0 === $1 }) &&
                 lhs.registrations.elementsEqual(rhs.registrations, by: { $0 === $1 })
         }
     }
@@ -21,14 +23,14 @@ public struct EffectSwiftUISurface: View {
     private var developmentScript: String?
     #endif
 
-    public init(script: String, registrations: [NativeViewRegistration] = [], transport: EffectHTTPTransport? = nil) {
-        source = Source(script: script, registrations: registrations, transport: transport)
+    public init(script: String, registrations: [NativeViewRegistration] = [], transport: EffectHTTPTransport? = nil, services: [NativeServiceRegistration] = []) {
+        source = Source(script: script, registrations: registrations, transport: transport, services: services)
     }
 
     #if DEBUG
     /// Evaluates development updates in the existing JavaScript context, without replacing the mount.
-    public init(script: String, registrations: [NativeViewRegistration] = [], transport: EffectHTTPTransport? = nil, developmentScript: String?) {
-        self.init(script: script, registrations: registrations, transport: transport)
+    public init(script: String, registrations: [NativeViewRegistration] = [], transport: EffectHTTPTransport? = nil, services: [NativeServiceRegistration] = [], developmentScript: String?) {
+        self.init(script: script, registrations: registrations, transport: transport, services: services)
         self.developmentScript = developmentScript
     }
     #endif
@@ -104,7 +106,7 @@ public struct EffectSwiftUISurface: View {
             guard let source = pending else { return }
             pending = nil
             do {
-                runtime = try EffectSwiftUIRuntime(script: source.script, registrations: source.registrations, transport: source.transport)
+                runtime = try EffectSwiftUIRuntime(script: source.script, registrations: source.registrations, transport: source.transport, services: source.services)
                 #if DEBUG
                 if let developmentScript { runtime?.evaluateDevelopmentScript(developmentScript) }
                 #endif

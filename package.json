@@ -12,14 +12,15 @@
   "exports": {
     ".": "./src/swiftui.ts",
     "./http": "./src/http.ts",
+    "./service": "./src/service.ts",
     "./drawing": "./src/drawing.ts",
     "./insets": "./src/insets.ts",
     "./window": "./src/window.ts",
     "./runtime": "./src/runtime.js",
     "./scripts/bundle-hot.ts": "./scripts/bundle-hot.ts"
   },
-  "bin": { "effect-swiftui-bundle-hot": "./scripts/bundle-hot.ts", "effect-swiftui-init": "./scripts/init.ts" },
-  "files": ["src/swiftui.ts", "src/http.ts", "src/window.ts", "src/drawing.ts", "src/insets.ts", "src/runtime.js", "src/style.ts", "src/style-wire.ts", "src/chrome-wire.ts", "schema/style.schema.json", "schema/button-controls.json", "schema/presentation-controls.json", "schema/symbol-label-controls.json", "src/devtools.ts", "src/native-inspection.ts", "scripts/bundle-hot.ts", "scripts/hot-runtime.ts", "scripts/init.ts", "scripts/starter", "schema/input-controls.json", "schema/layout-controls.json"],
+  "bin": { "effect-swiftui-bundle-hot": "./scripts/bundle-hot.ts", "effect-swiftui-init": "./scripts/init.ts", "effect-swiftui-codegen": "./scripts/native-codegen.ts", "effect-swiftui-prepare": "./scripts/native-prepare.ts" },
+  "files": ["src/swiftui.ts", "src/http.ts", "src/service.ts", "src/native-json.ts", "src/window.ts", "src/drawing.ts", "src/insets.ts", "src/runtime.js", "src/style.ts", "src/style-wire.ts", "src/chrome-wire.ts", "schema/style.schema.json", "schema/button-controls.json", "schema/presentation-controls.json", "schema/symbol-label-controls.json", "src/devtools.ts", "src/native-inspection.ts", "scripts/bundle-hot.ts", "scripts/hot-runtime.ts", "scripts/init.ts", "scripts/native-*.ts", "scripts/starter", "schema/input-controls.json", "schema/layout-controls.json"],
   "scripts": {
     "check": "tsc --noEmit",
     "check:consistency": "node scripts/check-consistency.mjs",
