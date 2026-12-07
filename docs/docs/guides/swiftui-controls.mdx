@@ -372,6 +372,8 @@ sh scripts/package-app.sh EffectCounter "$PWD/dist/chrome.js"
 
 ## Send a typed event without JSON
 
+A custom view’s `emit` sends the event to its current Effect UI handler. If no handler is listening or the surface no longer accepts input, it discards the event without encoding it.
+
 For a frequently emitted snapshot, declare its JavaScript shape once and pass it as `event:` to a leaf or container registration. Swift constructs a fresh plain object and arrays on each observed emit. The TypeScript view and Effect handler don't change.
 
 ```swift
