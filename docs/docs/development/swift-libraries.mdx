@@ -1,0 +1,117 @@
+---
+title: Use a third-party Swift library
+sidebarTitle: Third-party Swift libraries
+icon: "lucide:package"
+description: Install a native adapter, call it from TypeScript, or build one for a Swift library that does not provide its own.
+---
+
+**Unreleased preview.** This guide requires the adapter-enabled source checkout. The published 0.8.0 packages do not include the adapter commands or Swift service runtime. For the released API, see [manual SwiftUI view registration](../guides/swiftui-controls.mdx).
+
+An adapter packages a Swift library with a typed TypeScript API. The **app developer** installs the adapter and writes TypeScript. The **adapter author** writes the Swift wrapper once. Both can be the same person; the upstream library does not need to change.
+
+<Frame caption="One Lottie view on iPhone, shown at three points: ready to reveal, playing, and finished. Effect shows the seat only after the native completion event.">
+  <img src="/images/adapter-voyage.webp" alt="Three simulator crops: Reveal boarding pass below a boat, Opening your pass during playback, and Pier 02 · Seat 18A beneath a checkmark" />
+</Frame>
+
+## Use a packaged view
+
+Try the Lottie example on a Mac with Xcode and Bun. From the adapter-enabled repository root, pack the local tools and adapter, then create a starter:
+
+```sh
+repo=$PWD
+demo=$(mktemp -d)
+bun install --frozen-lockfile --ignore-scripts
+bun scripts/native-codegen.ts examples/lottie-adapter
+npm pack --ignore-scripts --pack-destination "$demo"
+(cd examples/lottie-adapter && npm pack --ignore-scripts --pack-destination "$demo")
+cd "$demo"
+bun "$repo/scripts/init.ts" Boarding --no-open
+```
+
+Install both tarballs in the app. **Prepare before opening Xcode:** Xcode resolves native packages before it bundles the TypeScript.
+
+```sh
+cd Boarding
+npm pkg set 'dependencies.effect-swiftui=file:../effect-swiftui-0.8.0.tgz' \
+  'dependencies.voyage-adapter=file:../voyage-adapter-0.0.0.tgz'
+bun install --ignore-scripts
+bun run effect-swiftui-prepare
+curl -fsSL https://raw.githubusercontent.com/airbnb/lottie-ios/4.6.1/Tests/Samples/Boat_Loader.json -o src/Voyage.json
+```
+
+In `src/App.ts`, keep the starter imports and replace its counter definition with this component. Keep `start(App, {})` at the end. Run `Boarding.xcodeproj` on an iPhone simulator.
+
+```ts
+import { Voyage } from "voyage-adapter"
+import boat from "./Voyage.json"
+
+const source = JSON.stringify(boat)
+const Message = UiSchema.TaggedEnum({ Reveal: {}, Finished: { finished: Schema.Boolean } })
+const App = component({
+  name: "App", model: Schema.Struct({ phase: Schema.String }), message: Message
+}).make({
+  init: () => ({ phase: "reserved" }),
+  update: {
+    Reveal: () => ({ phase: "playing" }),
+    Finished: ({ model }, { finished }) => finished ? { phase: "ticket" } : model
+  },
+  view: (h, model) => h.stack.children(
+    Voyage({ source, play: model.phase !== "reserved" }, event => Message.Finished(event)),
+    model.phase === "reserved"
+      ? h.button.prop("title", "Reveal boarding pass").on("press", Message.Reveal())
+      : h.label.prop("value", model.phase === "ticket" ? "Pier 02 · Seat 18A" : "Opening your pass…")
+  )
+})
+```
+
+`play` is a prop, not a completion signal. The Swift wrapper checks Lottie's `animationDidFinish` callback and emits `{ finished: true }` only for a completed animation. An interruption does not reveal the seat.
+
+## Call Swift without mounting a view
+
+A chart needs a view. Removing duplicate ports does not. In this simulator run, SwiftUICharts received the values `[2, 9, 4]`, then `[8, 3, 6]`. A separate Swift Algorithms service returned the ports in first-visit order. Effect rendered its result beneath the chart.
+
+<Frame caption="Morning and evening inputs change both the bar heights and the port order. The text below each chart is the service result, not a native callback from the chart.">
+  <img src="/images/adapter-schedule.webp" alt="Morning chart with tallest middle bar and Cove first; evening chart with tallest left bar and Jetty first" />
+</Frame>
+
+With the `examples/algorithms-adapter` package installed and prepared, run its Effect inside an app command:
+
+```ts
+import { Effect } from "effect"
+import { UniquePorts } from "unique-ports-adapter"
+
+const route = Effect.gen(function*() {
+  const { ports } = yield* UniquePorts({ visits: ["Cove", "Harbor", "Cove", "Jetty"] })
+  return ports.join(" · ") // Cove · Harbor · Jetty
+})
+```
+
+For this preview, the service needs the **local Swift runtime as well as the local npm package**. Open the starter in an Xcode workspace and add the adapter-enabled checkout as a local Swift package named `effect-swiftui` to override the remote dependency. The published Swift package lacks `NativeServiceRegistration`.
+
+## Build an adapter when none exists
+
+Start from `examples/lottie-adapter` for a view or `examples/algorithms-adapter` for one operation. For example, the service author declares the wire contract in `native-service.ts`:
+
+```ts
+import * as Schema from "effect/Schema"
+
+export const name = "UniquePorts"
+export const input = Schema.Struct({ visits: Schema.Array(Schema.String) })
+export const output = Schema.Struct({ ports: Schema.Array(Schema.String) })
+```
+
+The generator supplies the TypeScript function, Swift record types, and registration. The author supplies the behavior:
+
+```swift
+import Algorithms
+
+func callUniquePorts(_ input: UniquePortsInput) -> UniquePortsOutput {
+    UniquePortsOutput(ports: Array(input.visits.uniqued()))
+}
+```
+
+Set `effectSwiftUI.module` in the adapter's `package.json` to the Swift product and module name. Set `effectSwiftUI.kind` to `service` for this example. Pin the upstream Swift package in `Package.swift`. Run `bun scripts/native-codegen.ts <adapter-dir>` from the framework checkout after changing the contract. Codegen executes the contract; use trusted source. Pack the contract, generated `index.ts`, `Package.swift`, and `Sources/` together. Consumers install it as a **direct dependency**, run prepare, and rebuild.
+
+The generator supports one leaf view or one service operation per package. Record fields can be required strings, booleans, finite numbers, or dense arrays of those values. A view sends events; a service returns one result or fails with an `Error`. Interrupting the Effect cancels the Swift task; the wrapper must cooperate to stop external work. Streams and native object handles need a different interface.
+
+**Working solo?** Point your coding agent at `.agents/skills/wrapping-swift-libraries/SKILL.md` in the adapter-enabled checkout. Give it the package URL, one behavior, and a platform. For example: “Use PhoneNumberKit to turn a local phone number and region into E.164 from TypeScript. Test a valid number and an invalid number on an iPhone simulator.” The skill covers the local package, Swift actor isolation, reinstalling a changed tarball, and verifying the result in the consumer app.

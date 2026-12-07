@@ -1,0 +1,24 @@
+---
+name: wrapping-swift-libraries
+description: Builds a local Effect SwiftUI adapter for a third-party Swift package. Use when an app needs a SwiftUI view or a one-shot native operation and the library has no Effect adapter. Not for adding built-in renderer controls.
+---
+
+# Wrap a Swift library for one app
+
+Build the adapter beside the app. The upstream library stays unchanged. Expose the requested feature, not the library's whole API.
+
+1. **Find the API on both sides.** Start with the Swift package URL, the app target and the behavior the developer needs. If they give only a library name and it has several unrelated APIs, ask which app action to support. Read the selected tag's `Package.swift` and implementation: confirm product, module, platform minimum and callback semantics. Check the installed `effect-swiftui` manifest for both adapter CLI commands. For services, also check the Swift runtime for `NativeServiceRegistration`. If missing, use the matching adapter-enabled checkout, not a guessed release. Paths below refer to that checkout, not the app root.
+
+2. **Copy the matching example into a new app-local package.** For a rendered leaf, start with `examples/lottie-adapter`: `native-view.ts` exports `name`, `props`, `event`; Swift implements `make<Name>(_:emit:)`. Keep app state in Effect. Translate only meaningful native callbacks into events (for example, animation completed, not playback interrupted). For one result without a view, start with `examples/algorithms-adapter`: `native-service.ts` exports `name`, `input`, `output`; Swift implements `call<Name>(_:)`, optionally `async throws`. Propagate cancellation to work the library starts. Do not mount a hidden view to make a call.
+
+   If `call<Name>` directly uses `@MainActor` state, such as a cached native utility, mark the wrapper function itself `@MainActor`. The generated registration’s annotation does not isolate the function body. Keep blocking work off the main actor.
+
+3. **Check that the feature fits.** One generated leaf or operation per package. Use plain `Schema.Struct` with required string, boolean, finite number or dense array fields; arrays can nest. A view event can also be `Schema.Boolean`. Map native types inside Swift; keep native objects there. If the requested behavior needs an open-ended stream, a live object handle, or child content supplied by Effect, explain the missing capability. Offer a narrower API only if it still solves the user's problem. Do not hide unsupported types in JSON strings or silently change the renderer.
+
+4. **Generate and link.** Rename the npm package, public export, Swift product, target and `Sources/<Module>` directory. Set `effectSwiftUI.module` to that module and `kind` to `view` or `service`. Replace the example dependency with the selected Swift package and remove the example's wrapper. Use unique wire names across the app. With Effect resolvable from the adapter directory, run `bun "$repo/scripts/native-codegen.ts" "$adapter"` (`repo` and `adapter` are absolute paths). Generate only from trusted contract files: codegen executes their TypeScript. Ship the contract, generated `index.ts`, `Package.swift` and `Sources/`; edit the contract, not `Bindings.swift`.
+
+5. **Prove the consumer path.** Follow the matching example's README: pack with `npm pack --ignore-scripts`, install the tarball as a direct app dependency, run `bun run effect-swiftui-prepare` from the app root, then rebuild in Xcode. The starter must already support preparation; flag older hosts rather than rewriting their Xcode projects. For an unreleased service runtime, use the local Swift package override described in the Algorithms example. Type-check an app import from the packed adapter, including one input that should fail type-checking. Run the app on the requested platform: change a view prop and observe the rendered change; for a callback, trigger it natively and read the resulting Effect model. For a service, call it with two distinguishable inputs and check the results without mounting a service view. Exercise failure or interruption when the wrapped API can fail or outlive its caller.
+
+   When `npm pack` replaces a tarball at the same path, `bun install --force` can leave the previous Swift source installed. From the app root, use the adapter’s npm name (`pkg`) and tarball path (`tgz`): `bun remove --ignore-scripts "$pkg" && bun add --ignore-scripts "$pkg@file:$tgz"`. Compare the edited Swift file with its copy under `node_modules/$pkg/Sources/`, then rerun `bun run effect-swiftui-prepare` and rebuild in Xcode. No global cache reset is needed.
+
+Hand back the adapter path, the exact TypeScript call, the pinned upstream version, and what actually ran. If no Apple runtime was available, distinguish codegen and type-check success from native verification.

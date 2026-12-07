@@ -56,6 +56,8 @@ A custom view’s `emit` delivers to its current Effect UI handler. If no handle
 
 The [Lottie view](examples/lottie-adapter/README.md) and [Swift Algorithms service](examples/algorithms-adapter/README.md) show two native adapter contracts. Each generates TypeScript and Swift bindings from Effect Schema. App developers install the packed adapter, run `effect-swiftui-prepare`, and rebuild. A service returns an Effect without mounting a view. These tools and the Swift service runtime are available from this checkout, not the published 0.8.0 release.
 
+**No adapter from the library author?** Point your agent at the [wrapping-swift-libraries skill](.agents/skills/wrapping-swift-libraries/SKILL.md). Give it the Swift package URL, the feature you need and your app target. It builds an app-local adapter; no upstream change is needed.
+
 For frequent structured events, leaf and container registrations can opt into a reusable [`NativeEventFormat`](docs/docs/guides/swiftui-controls.mdx#send-a-typed-event-without-json). It builds JavaScript values directly; existing registrations keep their JSON encoding.
 
 `start` owns the mounted Effect scope. When the surface disappears or its script changes, input stops and the JavaScript context stays alive until scoped cleanup finishes. A replacement waits for that cleanup. To stop early from JavaScript, call the function returned by `start` and await its promise. With lower-level `mount`, closing either the caller’s scope or the native surface releases the tree; the surface does not close unrelated caller resources.
