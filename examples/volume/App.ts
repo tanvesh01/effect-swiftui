@@ -29,13 +29,11 @@ const App = component({
       .prop("disabled", !loop || level + delta < 1 || level + delta > 4)
       .on("press", Message.Step({ delta })).children(
         h.symbolImage.prop("systemName", symbol).prop("style", { width: 20, height: 20 }))
-    return h.stack.prop("style", { maxWidth: "fill", maxHeight: "fill",
-      fill: { light: "#18181B", dark: "#18181B" } }).children(
-      h.zStack.prop("style", { maxWidth: animation.w, height: animation.h }).children(
-        Voyage({ source, play: true, loop, fromFrame: direction < 0 ? last : first,
-          toFrame: direction < 0 ? first : last }, event => event.finished ? Message.Finished() : undefined),
-        h.row.prop("style", { padding: 8 }).children(
-          step(-1, "minus", "Lower volume"), h.spacer, step(1, "plus", "Raise volume")))
+    return h.zStack.prop("style", { maxWidth: "fill", maxHeight: "fill" }).children(
+      Voyage({ source, play: true, loop, fullBleed: true, fromFrame: direction < 0 ? last : first,
+        toFrame: direction < 0 ? first : last }, event => event.finished ? Message.Finished() : undefined),
+      h.row.prop("style", { padding: 8 }).children(
+        step(-1, "minus", "Lower volume"), h.spacer, step(1, "plus", "Raise volume"))
     )
   }
 })
