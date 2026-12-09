@@ -1,8 +1,8 @@
 # Volume study
 
-Tap **Raise** or **Lower** to move between four illustrated volume levels. This controls the animation, not the device's audio volume. [Simulator recording](artifacts/volume.mp4) · [Screenshot](artifacts/volume.png).
+Tap **+** or **−** to move between four illustrated volume levels. The meter belongs to the animation. The buttons do not change device audio volume.
 
-On a Mac with Xcode and Bun 1.3.14, run `sh examples/volume/prepare.sh` from this checkout. Open the printed Xcode project, select an iPhone simulator, and press Run. Preparation packs the checkout tools and the [Voyage example adapter](../lottie-adapter). It does not install the unreleased commands from npm.
+On a Mac with Xcode 26 and Bun 1.3.14, run `sh examples/volume/prepare.sh` from this checkout. Open the printed Xcode project, select an iOS 26+ simulator, and press Run. The `glass` button style uses native Liquid Glass on iOS 26 and falls back to a bordered button on earlier versions. Preparation packs the checkout tools and the [Voyage example adapter](../lottie-adapter). It does not install the unreleased commands from npm.
 
 ## How it plays
 
@@ -24,11 +24,11 @@ jq -c '.layers |= (. as $layers | map(if .tp == 2 and .ind != 3 then .ind as $id
 
 ## Simulator build and capture
 
-Verified on iPhone 16, iOS 18.6, Xcode 26.3 (17C529). These were the build, launch and capture commands. Substitute your simulator's UDID. The taps use AXe 2.2.0 and coordinates in this iPhone's portrait layout.
+Verified on iPhone 17, iOS 26.2, Xcode 26.3 (17C529). Substitute your simulator's UDID. AXe 2.2.0 taps the SF Symbol buttons by their accessibility labels.
 
 ```sh
 export PATH=$HOME/.bun/bin:$PATH DEVELOPER_DIR=/Applications/Xcode_26.3.app/Contents/Developer
-sim=EC3D84BC-B367-424A-90D3-6BAB13DE05E3
+sim=D18AEBA4-AA0A-4B2B-8C8B-090D6A3EB677
 xcrun simctl boot "$sim"
 xcrun simctl bootstatus booted -b
 xcrun simctl status_bar booted override --time 9:41
@@ -38,17 +38,13 @@ project=$(tail -1 /tmp/volume-prepare.log)
 xcodebuild -project "$project" -scheme Volume -configuration Debug -destination "platform=iOS Simulator,id=$sim,arch=arm64" -derivedDataPath /tmp/volume-build CODE_SIGNING_ALLOWED=NO build
 xcrun simctl install booted /tmp/volume-build/Build/Products/Debug-iphonesimulator/Volume.app
 xcrun simctl launch booted com.example.Volume
-out=$HOME/VolumeStudy; mkdir -p "$out"; sleep 1
-xcrun simctl io booted screenshot "$out/volume.png"
-xcrun simctl io booted recordVideo --codec=h264 --force "$out/volume.mp4" >/tmp/volume-record.log 2>&1 & rec=$!
-until grep -q 'Recording started' /tmp/volume-record.log; do sleep 0.1; done
+out=$HOME/VolumeGlass; mkdir -p "$out"; sleep 1
+xcrun simctl io booted recordVideo --codec=h264 --force "$out/roundtrip.mov" >/tmp/glass-record.log 2>&1 & rec=$!
+until grep -q 'Recording started' /tmp/glass-record.log; do sleep 0.1; done
+sleep 0.8
+for label in Raise Raise Raise Lower Lower Lower; do /tmp/axe/axe tap --label "$label volume" --udid "$sim"; sleep 1.1; done
+sleep 0.5; kill -INT "$rec"; wait "$rec"
+/tmp/axe/axe tap --label 'Raise volume' --udid "$sim"
 sleep 1
-for x in 323 323 323 72 72 72; do /tmp/axe/axe tap -x "$x" -y 773 --udid "$sim"; sleep 1.45; done
-sleep 0.6; kill -INT "$rec"; wait "$rec"
-```
-
-The recording shows 1 → 2 → 3 → 4 → 3 → 2 → 1. A separate pass tapped the buttons by accessibility label and read `axe describe-ui` after every step. Raise was disabled at 4; Lower was disabled at 1. The shared MP4 is the full 12.23-second capture, converted without trimming:
-
-```sh
-ffmpeg -hide_banner -loglevel error -i /tmp/volume-media/VolumeStudy/volume.mp4 -vf 'scale=590:-2,fps=30' -c:v libx264 -crf 20 -preset fast -pix_fmt yuv420p -movflags +faststart examples/volume/artifacts/volume.mp4
+xcrun simctl io booted screenshot "$out/volume.png"
 ```
