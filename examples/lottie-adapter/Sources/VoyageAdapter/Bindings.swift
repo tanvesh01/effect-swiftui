@@ -5,6 +5,10 @@ import SwiftUI
 public struct VoyageProps: Decodable {
     public let `source`: String
     public let `play`: Bool
+    public let `fromFrame`: Double
+    public let `toFrame`: Double
+    public let `loop`: Bool
+    public let `fullBleed`: Bool
 }
 
 public struct VoyageEvent: Encodable {

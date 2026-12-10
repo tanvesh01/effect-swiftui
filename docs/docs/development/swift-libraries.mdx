@@ -50,7 +50,8 @@ const App = component({
     Finished: ({ model }, { finished }) => finished ? { phase: "ticket" } : model
   },
   view: (h, model) => h.stack.children(
-    Voyage({ source, play: model.phase !== "reserved" }, event => Message.Finished(event)),
+    h.stack.prop("style", { width: 254, height: 304 }).children(
+      Voyage({ source, play: model.phase !== "reserved", fromFrame: boat.ip, toFrame: boat.op, loop: false, fullBleed: false }, event => Message.Finished(event))),
     model.phase === "reserved"
       ? h.button.prop("title", "Reveal boarding pass").on("press", Message.Reveal())
       : h.label.prop("value", model.phase === "ticket" ? "Pier 02 · Seat 18A" : "Opening your pass…")
