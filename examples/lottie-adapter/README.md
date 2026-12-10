@@ -4,20 +4,15 @@
 
 ## Try it from this checkout
 
-On a Mac, start in the repository root with its Bun dependencies installed. Pack the example and the **local** tools. The released npm package does not include the new commands.
+On a Mac, start in the `0.8.5` repository root. Pack the example adapter and install it in a new starter:
 
 ```sh
-repo=$PWD
 demo=$(mktemp -d)
-bun scripts/native-codegen.ts examples/lottie-adapter
-npm pack --ignore-scripts --pack-destination "$demo"
 (cd examples/lottie-adapter && npm pack --ignore-scripts --pack-destination "$demo")
 cd "$demo"
-bun "$repo/scripts/init.ts" Boarding --no-open
+bunx --package effect-swiftui@0.8.5 effect-swiftui-init Boarding --no-open
 cd Boarding
-npm pkg set "dependencies.effect-swiftui=file:../effect-swiftui-0.8.0.tgz" \
-  "dependencies.voyage-adapter=file:../voyage-adapter-0.0.0.tgz"
-bun install --ignore-scripts
+bun add --ignore-scripts ../voyage-adapter-0.0.0.tgz
 bun run effect-swiftui-prepare
 curl -fsSL https://raw.githubusercontent.com/airbnb/lottie-ios/4.6.1/Tests/Samples/Boat_Loader.json -o src/Voyage.json
 ```

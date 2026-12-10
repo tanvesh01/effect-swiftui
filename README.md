@@ -11,7 +11,7 @@ Write your components and state in TypeScript with Effect UI. SwiftUI renders th
 On a Mac with Xcode and Bun 1.3.14, create a counter app:
 
 ```sh
-bunx --package effect-swiftui@0.8.0 effect-swiftui-init MyApp
+bunx --package effect-swiftui@0.8.5 effect-swiftui-init MyApp
 ```
 
 The command opens `MyApp` in Xcode. Select **My Mac** or an **iPhone simulator** and press **Run**. Click **Count: 0** to increment it.

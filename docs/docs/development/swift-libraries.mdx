@@ -5,7 +5,7 @@ icon: "lucide:package"
 description: Install a native adapter, call it from TypeScript, or build one for a Swift library that does not provide its own.
 ---
 
-**Unreleased preview.** This guide requires the adapter-enabled source checkout. The published 0.8.0 packages do not include the adapter commands or Swift service runtime. For the released API, see [manual SwiftUI view registration](../guides/swiftui-controls.mdx).
+Use Effect SwiftUI 0.8.5 for the adapter commands and Swift service runtime. Existing hosts can also use [manual SwiftUI view registration](../guides/swiftui-controls.mdx).
 
 An adapter packages a Swift library with a typed TypeScript API. The **app developer** installs the adapter and writes TypeScript. The **adapter author** writes the Swift wrapper once. Both can be the same person; the upstream library does not need to change.
 
@@ -15,26 +15,20 @@ An adapter packages a Swift library with a typed TypeScript API. The **app devel
 
 ## Use a packaged view
 
-Try the Lottie example on a Mac with Xcode and Bun. From the adapter-enabled repository root, pack the local tools and adapter, then create a starter:
+Try the Lottie example on a Mac with Xcode and Bun. From the `0.8.5` repository root, pack the example adapter (it is not on npm), then create a starter:
 
 ```sh
-repo=$PWD
 demo=$(mktemp -d)
-bun install --frozen-lockfile --ignore-scripts
-bun scripts/native-codegen.ts examples/lottie-adapter
-npm pack --ignore-scripts --pack-destination "$demo"
 (cd examples/lottie-adapter && npm pack --ignore-scripts --pack-destination "$demo")
 cd "$demo"
-bun "$repo/scripts/init.ts" Boarding --no-open
+bunx --package effect-swiftui@0.8.5 effect-swiftui-init Boarding --no-open
 ```
 
-Install both tarballs in the app. **Prepare before opening Xcode:** Xcode resolves native packages before it bundles the TypeScript.
+Install the adapter in the app. **Prepare before opening Xcode:** Xcode resolves native packages before it bundles the TypeScript.
 
 ```sh
 cd Boarding
-npm pkg set 'dependencies.effect-swiftui=file:../effect-swiftui-0.8.0.tgz' \
-  'dependencies.voyage-adapter=file:../voyage-adapter-0.0.0.tgz'
-bun install --ignore-scripts
+bun add --ignore-scripts ../voyage-adapter-0.0.0.tgz
 bun run effect-swiftui-prepare
 curl -fsSL https://raw.githubusercontent.com/airbnb/lottie-ios/4.6.1/Tests/Samples/Boat_Loader.json -o src/Voyage.json
 ```
@@ -86,7 +80,7 @@ const route = Effect.gen(function*() {
 })
 ```
 
-For this preview, the service needs the **local Swift runtime as well as the local npm package**. Open the starter in an Xcode workspace and add the adapter-enabled checkout as a local Swift package named `effect-swiftui` to override the remote dependency. The published Swift package lacks `NativeServiceRegistration`.
+The starter uses the matching Swift package for `NativeServiceRegistration`. No local Swift package override is required.
 
 ## Build an adapter when none exists
 

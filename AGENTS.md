@@ -10,7 +10,7 @@ Read https://tanvesh01.github.io/effect-swiftui/llms.txt first. It lists every d
 ## Start a new app
 
 ```sh
-bunx --package effect-swiftui@0.8.0 effect-swiftui-init MyApp
+bunx --package effect-swiftui@0.8.5 effect-swiftui-init MyApp
 ```
 
 This creates `MyApp/` with `src/App.ts` and an Xcode project. Open it, select My Mac or an iPhone simulator, and press Run. Use `--no-open` to skip opening Xcode.

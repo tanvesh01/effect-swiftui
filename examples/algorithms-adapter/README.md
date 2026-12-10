@@ -17,6 +17,6 @@ const ports = Effect.gen(function*() {
 })
 ```
 
-**Try the unreleased runtime:** Follow the [local packing steps](../lottie-adapter/README.md#try-it-from-this-checkout), substituting `examples/algorithms-adapter` and `unique-ports-adapter-0.0.0.tgz` for the Lottie adapter. Skip the animation asset. The published Swift 0.8.0 package lacks `NativeServiceRegistration`. Until a matching release exists, open the starter in an Xcode workspace and add this checkout as a local package named `effect-swiftui` to override the remote dependency. No change to `Host.swift` is required.
+Follow the [local packing steps](../lottie-adapter/README.md#try-it-from-this-checkout), substituting `examples/algorithms-adapter` and `unique-ports-adapter-0.0.0.tgz` for the Lottie adapter. Skip the animation asset. The 0.8.5 starter uses the released Swift service runtime without a local package override.
 
 **Contract:** One service operation per adapter. Input and output are records of required strings, booleans, finite numbers and dense arrays of those types (including arrays of arrays). Use strings for identifiers that must preserve arbitrary integer precision. Calls return one result; Swift errors become `Error` failures. Interrupting the calling fiber or closing the surface cancels the Swift task. Swift cancellation is cooperative: the adapter must stop its own external work. A late result is discarded. Services do not stream events, pass native object references or run without an Effect SwiftUI runtime. Keep blocking work off the main actor.

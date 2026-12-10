@@ -5,6 +5,6 @@
   "type": "module",
   "exports": "./index.ts",
   "effectSwiftUI": { "module": "VoyageAdapter" },
-  "peerDependencies": { "effect": "4.2.0", "effect-swiftui": "0.8.0" },
+  "peerDependencies": { "effect": "4.2.0", "effect-swiftui": "0.8.5" },
   "files": ["native-view.ts", "index.ts", "Package.swift", "Sources"]
 }

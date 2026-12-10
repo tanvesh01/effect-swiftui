@@ -1,6 +1,6 @@
 {
   "name": "effect-swiftui",
-  "version": "0.8.0",
+  "version": "0.8.5",
   "description": "Render Effect UI components with SwiftUI on macOS and iOS.",
   "keywords": ["swiftui", "effect", "macos", "ios", "typescript", "native-ui"],
   "homepage": "https://tanvesh01.github.io/effect-swiftui/",

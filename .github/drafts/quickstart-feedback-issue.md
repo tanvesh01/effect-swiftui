@@ -14,7 +14,7 @@ I want the first ten minutes with Effect SwiftUI to just work. If you have a Mac
 You need macOS 15+, Xcode, and Bun 1.3.14.
 
 ```sh
-bunx --package effect-swiftui@0.8.0 effect-swiftui-init MyApp
+bunx --package effect-swiftui@0.8.5 effect-swiftui-init MyApp
 ```
 
 Xcode opens the new project. Select **My Mac** or an **iPhone simulator**, press **Run**, and click **Count: 0**. Then change the label in `MyApp/src/App.ts` and run again.
