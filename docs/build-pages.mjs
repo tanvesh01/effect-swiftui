@@ -1,4 +1,4 @@
-import { copyFile, cp, glob, mkdir, writeFile } from 'node:fs/promises'
+import { copyFile, cp, glob, mkdir, readFile, writeFile } from 'node:fs/promises'
 import { dirname, join, resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { createBuilder } from 'vite'
@@ -6,7 +6,8 @@ import { createBuilder } from 'vite'
 const subsite = process.argv[2] ?? ''
 const root = import.meta.dirname
 process.chdir(join(root, subsite))
-const site = new URL(`${subsite}${subsite && '/'}`, 'https://tanvesh01.github.io/effect-swiftui/')
+const project = new URL('https://tanvesh01.github.io/effect-swiftui/')
+const site = new URL(`${subsite}${subsite && '/'}`, project)
 const builder = await createBuilder({ configFile: join(root, 'vite.config.ts'), base: site.pathname })
 await builder.buildApp()
 
@@ -15,6 +16,20 @@ await builder.buildApp()
 globalThis.__SPICEFLOW_PRERENDER = true
 const { fetchHandler } = await import(pathToFileURL(resolve('dist/ssr/index.js')))
 const out = 'dist/client'
+const image = new URL('images/effect-swiftui-notebook-card.png', project)
+const imageAlt = 'Effect SwiftUI wordmark above the Travel Notebook window on macOS.'
+
+// Crawlers read the exported head. Keep Holocron's page-specific copy, but use
+// the approved homepage artwork and the full GitHub Pages URL on every route.
+function shareHead(html, page) {
+  const end = html.indexOf('</head>')
+  if (end < 0) throw new Error(`Missing head: ${page}`)
+  const head = html.slice(0, end).replace(/<meta\b[^>]*\b(?:property|name)="(?:og:url|(?:og|twitter):image(?::[^"]+)?)"[^>]*>/g, '')
+  return `${head}<meta property="og:url" content="${page}"/><meta property="og:image" content="${image}"/>
+<meta property="og:image:type" content="image/png"/><meta property="og:image:width" content="1200"/><meta property="og:image:height" content="630"/>
+<meta property="og:image:alt" content="${imageAlt}"/><meta name="twitter:image" content="${image}"/><meta name="twitter:image:alt" content="${imageAlt}"/>${html.slice(end)}`
+}
+
 async function exportRoute(url, file, type) {
   const response = await fetchHandler(new Request(url, { headers: { 'x-react-server-render-mode': 'prerender' } }))
   if (!response.ok || !response.headers.get('content-type')?.startsWith(type)) {
@@ -22,7 +37,9 @@ async function exportRoute(url, file, type) {
   }
   const dest = join(out, file)
   await mkdir(dirname(dest), { recursive: true })
-  await writeFile(dest, new Uint8Array(await response.arrayBuffer()))
+  await writeFile(dest, type === 'text/html'
+    ? shareHead(await response.text(), file === 'index.html' ? site : url)
+    : new Uint8Array(await response.arrayBuffer()))
 }
 
 for await (const mdx of glob(['index.mdx', 'docs/**/*.mdx'])) {
@@ -57,9 +74,13 @@ if (subsite) {
     const legacy = slug === 'docs/examples/travel-notebook' ? `docs/examples/${oldNotebook}` : slug
     const target = new URL(slug, site)
     const dest = join(current, legacy)
+    // Some link crawlers do not follow the client-side redirect.
+    const html = await readFile(join(out, `${slug}.html`), 'utf8')
+    const social = html.split('</head>', 1)[0].match(/<meta (?:property="og:|name="twitter:)[^>]+>/g).join('\n')
     await mkdir(dirname(dest), { recursive: true })
     await writeFile(`${dest}.html`, `<!doctype html><meta charset="utf-8"><title>AppKit 0.2.x archive</title>
 <meta name="robots" content="noindex"><link rel="canonical" href="${target}">
+${social}
 <script>location.replace(${JSON.stringify(target.pathname)} + location.search + location.hash)</script>
 <meta http-equiv="refresh" content="0; url=${target.pathname}"><a href="${target.pathname}">Read this page in the AppKit 0.2.x archive</a>`)
     for (const ext of ['md', 'mdx']) {
